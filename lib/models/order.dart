@@ -1,19 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-enum OrderStatus {
-  pending,
-  confirmed,
-  ongoing,
-  completed,
-  cancelled,
-  rejected
-}
+enum OrderStatus { pending, confirmed, ongoing, completed, cancelled, rejected }
 
-enum OrderType {
-  dropOff,
-  fullDay,
-  custom
-}
+enum OrderType { dropOff, fullDay, custom }
 
 class Order {
   final String id;
@@ -70,7 +59,7 @@ class Order {
 
   factory Order.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
-    
+
     return Order(
       id: doc.id,
       customerId: data['customerId'] ?? '',
@@ -97,7 +86,10 @@ class Order {
       dropoffLocation: data['dropoffLocation'],
       specialInstructions: data['specialInstructions'],
       createdAt: (data['createdAt'] as Timestamp).toDate(),
-      updatedAt: data['updatedAt'] != null ? (data['updatedAt'] as Timestamp).toDate() : null,
+      updatedAt:
+          data['updatedAt'] != null
+              ? (data['updatedAt'] as Timestamp).toDate()
+              : null,
       rejectionReason: data['rejectionReason'],
       isPaid: data['isPaid'] ?? false,
       paymentMethod: data['paymentMethod'],
@@ -188,11 +180,13 @@ class Order {
   }
 
   // Helper methods
-  bool get isActive => status == OrderStatus.confirmed || status == OrderStatus.ongoing;
+  bool get isActive =>
+      status == OrderStatus.confirmed || status == OrderStatus.ongoing;
   bool get isCompleted => status == OrderStatus.completed;
-  bool get isCancelled => status == OrderStatus.cancelled || status == OrderStatus.rejected;
+  bool get isCancelled =>
+      status == OrderStatus.cancelled || status == OrderStatus.rejected;
   bool get isPending => status == OrderStatus.pending;
-  
+
   int get durationInDays {
     return endDate.difference(startDate).inDays + 1;
   }
@@ -224,4 +218,4 @@ class Order {
         return 'Custom';
     }
   }
-} 
+}

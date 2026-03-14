@@ -10,7 +10,8 @@ class PartnerSubscriptionScreen extends StatefulWidget {
   const PartnerSubscriptionScreen({super.key});
 
   @override
-  State<PartnerSubscriptionScreen> createState() => _PartnerSubscriptionScreenState();
+  State<PartnerSubscriptionScreen> createState() =>
+      _PartnerSubscriptionScreenState();
 }
 
 class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
@@ -26,7 +27,7 @@ class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
 
   Future<void> _loadSubscriptionData() async {
     setState(() => _isLoading = true);
-    
+
     try {
       final subscription = await SubscriptionService.getCurrentSubscription();
       setState(() {
@@ -72,7 +73,7 @@ class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
       // For now, we'll simulate the subscription process
       // In a real implementation, you would integrate with Paystack's card payment
       final result = await _showCardPaymentDialog(user!.email!);
-      
+
       if (result['success']) {
         _showSuccessSnackBar('ElitePro subscription activated successfully!');
         await _loadSubscriptionData();
@@ -88,52 +89,64 @@ class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
 
   Future<Map<String, dynamic>> _showCardPaymentDialog(String email) async {
     return await showDialog<Map<String, dynamic>>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => CardPaymentDialog(email: email),
-    ) ?? {'success': false, 'message': 'Payment cancelled'};
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => CardPaymentDialog(email: email),
+        ) ??
+        {'success': false, 'message': 'Payment cancelled'};
   }
 
   Future<void> _cancelSubscription() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1D1D1D),
-        title: const Text(
-          'Cancel Subscription',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-        content: const Text(
-          'Are you sure you want to cancel your ElitePro subscription? You will lose access to ElitePro benefits at the end of your current billing period.',
-          style: TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Keep Subscription', style: TextStyle(color: Colors.grey)),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Cancel Subscription'),
-          ),
-        ],
-      ),
-    ) ?? false;
+    final confirmed =
+        await showDialog<bool>(
+          context: context,
+          builder:
+              (context) => AlertDialog(
+                backgroundColor: const Color(0xFF1D1D1D),
+                title: const Text(
+                  'Cancel Subscription',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                content: const Text(
+                  'Are you sure you want to cancel your ElitePro subscription? You will lose access to ElitePro benefits at the end of your current billing period.',
+                  style: TextStyle(color: Colors.white70),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: const Text(
+                      'Keep Subscription',
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  ),
+                  ElevatedButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: const Text('Cancel Subscription'),
+                  ),
+                ],
+              ),
+        ) ??
+        false;
 
     if (!confirmed) return;
 
     try {
       final result = await SubscriptionService.cancelSubscription();
-      
+
       if (result['success']) {
         _showSuccessSnackBar('Subscription cancelled successfully');
         await _loadSubscriptionData();
       } else {
-        _showErrorSnackBar(result['message'] ?? 'Failed to cancel subscription');
+        _showErrorSnackBar(
+          result['message'] ?? 'Failed to cancel subscription',
+        );
       }
     } catch (e) {
       _showErrorSnackBar('Error: $e');
@@ -162,19 +175,23 @@ class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
           ),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Colors.white))
-          : SingleChildScrollView(
-              child: Column(
-                children: [
-                  _buildCurrentStatusCard(),
-                  const SizedBox(height: 24),
-                  _buildPlansComparison(),
-                  const SizedBox(height: 24),
-                  if (_currentSubscription?.isActive == true) _buildSubscriptionDetails(),
-                ],
+      body:
+          _isLoading
+              ? const Center(
+                child: CircularProgressIndicator(color: Colors.white),
+              )
+              : SingleChildScrollView(
+                child: Column(
+                  children: [
+                    _buildCurrentStatusCard(),
+                    const SizedBox(height: 24),
+                    _buildPlansComparison(),
+                    const SizedBox(height: 24),
+                    if (_currentSubscription?.isActive == true)
+                      _buildSubscriptionDetails(),
+                  ],
+                ),
               ),
-            ),
     );
   }
 
@@ -187,16 +204,17 @@ class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: isElitePro 
-              ? [const Color(0xFFFFD700), const Color(0xFFFFA500)]
-              : [const Color(0xFF2C2C2C), const Color(0xFF1D1D1D)],
+          colors:
+              isElitePro
+                  ? [const Color(0xFFFFD700), const Color(0xFFFFA500)]
+                  : [const Color(0xFF2C2C2C), const Color(0xFF1D1D1D)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.3),
+            color: Colors.black.withValues(alpha: 0.3),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -220,9 +238,7 @@ class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            isActive 
-                ? 'Active Subscription'
-                : 'No Active Subscription',
+            isActive ? 'Active Subscription' : 'No Active Subscription',
             style: TextStyle(
               color: isElitePro ? Colors.black87 : Colors.white70,
               fontSize: 16,
@@ -233,7 +249,7 @@ class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.2),
+                color: Colors.black.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
@@ -265,8 +281,8 @@ class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          ...SubscriptionService.subscriptionPlans.map((plan) => 
-            _buildPlanCard(plan)
+          ...SubscriptionService.subscriptionPlans.map(
+            (plan) => _buildPlanCard(plan),
           ),
         ],
       ),
@@ -274,8 +290,9 @@ class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
   }
 
   Widget _buildPlanCard(SubscriptionPlan plan) {
-    final isCurrentPlan = _currentSubscription?.tier == plan.tier && 
-                         _currentSubscription?.isActive == true;
+    final isCurrentPlan =
+        _currentSubscription?.tier == plan.tier &&
+        _currentSubscription?.isActive == true;
     final isElitePro = plan.tier == SubscriptionTier.elitePro;
 
     return Container(
@@ -283,9 +300,10 @@ class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFF1D1D1D),
         borderRadius: BorderRadius.circular(16),
-        border: isCurrentPlan 
-            ? Border.all(color: Colors.green, width: 2)
-            : isElitePro && plan.isPopular
+        border:
+            isCurrentPlan
+                ? Border.all(color: Colors.green, width: 2)
+                : isElitePro && plan.isPopular
                 ? Border.all(color: const Color(0xFFFFD700), width: 2)
                 : null,
       ),
@@ -330,7 +348,10 @@ class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
                     ),
                     if (isCurrentPlan)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.green,
                           borderRadius: BorderRadius.circular(20),
@@ -349,16 +370,13 @@ class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
                 const SizedBox(height: 8),
                 Text(
                   plan.description,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 14,
-                  ),
+                  style: const TextStyle(color: Colors.white70, fontSize: 14),
                 ),
                 const SizedBox(height: 16),
                 Row(
                   children: [
                     Text(
-                      plan.monthlyPrice > 0 
+                      plan.monthlyPrice > 0
                           ? '₦${NumberFormat('#,##0').format(plan.monthlyPrice)}/month'
                           : 'Free',
                       style: const TextStyle(
@@ -369,7 +387,10 @@ class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
                     ),
                     const SizedBox(width: 16),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.grey[800],
                         borderRadius: BorderRadius.circular(20),
@@ -386,28 +407,33 @@ class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
                   ],
                 ),
                 const SizedBox(height: 20),
-                ...plan.benefits.map((benefit) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.check_circle,
-                        color: isElitePro ? const Color(0xFFFFD700) : Colors.green,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          benefit,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 14,
+                ...plan.benefits.map(
+                  (benefit) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.check_circle,
+                          color:
+                              isElitePro
+                                  ? const Color(0xFFFFD700)
+                                  : Colors.green,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            benefit,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 14,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                )),
+                ),
                 const SizedBox(height: 20),
                 if (!isCurrentPlan)
                   SizedBox(
@@ -415,29 +441,36 @@ class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
                     child: ElevatedButton(
                       onPressed: isElitePro ? _subscribeToElitePro : null,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: isElitePro ? const Color(0xFFFFD700) : Colors.grey[700],
-                        foregroundColor: isElitePro ? Colors.black : Colors.grey[400],
+                        backgroundColor:
+                            isElitePro
+                                ? const Color(0xFFFFD700)
+                                : Colors.grey[700],
+                        foregroundColor:
+                            isElitePro ? Colors.black : Colors.grey[400],
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: _isSubscribing
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
+                      child:
+                          _isSubscribing
+                              ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.black,
+                                  ),
+                                ),
+                              )
+                              : Text(
+                                isElitePro ? 'Subscribe Now' : 'Current Plan',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
                               ),
-                            )
-                          : Text(
-                              isElitePro ? 'Subscribe Now' : 'Current Plan',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
                     ),
                   ),
                 if (isCurrentPlan && isElitePro)
@@ -492,12 +525,35 @@ class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          _buildDetailRow('Status', _currentSubscription!.status.toString().split('.').last.toUpperCase()),
-          _buildDetailRow('Start Date', DateFormat('MMM d, yyyy').format(_currentSubscription!.startDate)),
-          _buildDetailRow('Next Billing', DateFormat('MMM d, yyyy').format(_currentSubscription!.nextBillingDate)),
-          _buildDetailRow('Monthly Amount', '₦${NumberFormat('#,##0').format(_currentSubscription!.monthlyAmount)}'),
+          _buildDetailRow(
+            'Status',
+            _currentSubscription!.status
+                .toString()
+                .split('.')
+                .last
+                .toUpperCase(),
+          ),
+          _buildDetailRow(
+            'Start Date',
+            DateFormat('MMM d, yyyy').format(_currentSubscription!.startDate),
+          ),
+          _buildDetailRow(
+            'Next Billing',
+            DateFormat(
+              'MMM d, yyyy',
+            ).format(_currentSubscription!.nextBillingDate),
+          ),
+          _buildDetailRow(
+            'Monthly Amount',
+            '₦${NumberFormat('#,##0').format(_currentSubscription!.monthlyAmount)}',
+          ),
           if (_currentSubscription!.cancelledAt != null)
-            _buildDetailRow('Cancelled', DateFormat('MMM d, yyyy').format(_currentSubscription!.cancelledAt!)),
+            _buildDetailRow(
+              'Cancelled',
+              DateFormat(
+                'MMM d, yyyy',
+              ).format(_currentSubscription!.cancelledAt!),
+            ),
         ],
       ),
     );
@@ -511,10 +567,7 @@ class _PartnerSubscriptionScreenState extends State<PartnerSubscriptionScreen> {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 14,
-            ),
+            style: const TextStyle(color: Colors.white70, fontSize: 14),
           ),
           Text(
             value,
@@ -564,12 +617,12 @@ class _CardPaymentDialogState extends State<CardPaymentDialog> {
     try {
       // Simulate payment processing
       await Future.delayed(const Duration(seconds: 2));
-      
+
       // In a real implementation, you would:
       // 1. Create a card token with Paystack
       // 2. Use the token to create subscription
       // 3. Handle success/failure responses
-      
+
       final result = await SubscriptionService.createEliteProSubscription(
         cardToken: 'simulated_token_${DateTime.now().millisecondsSinceEpoch}',
         email: widget.email,
@@ -577,10 +630,9 @@ class _CardPaymentDialogState extends State<CardPaymentDialog> {
 
       Navigator.of(context).pop(result);
     } catch (e) {
-      Navigator.of(context).pop({
-        'success': false,
-        'message': 'Payment failed: $e',
-      });
+      Navigator.of(
+        context,
+      ).pop({'success': false, 'message': 'Payment failed: $e'});
     } finally {
       setState(() => _isProcessing = false);
     }
@@ -698,10 +750,12 @@ class _CardPaymentDialogState extends State<CardPaymentDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: _isProcessing ? null : () => Navigator.of(context).pop({
-            'success': false,
-            'message': 'Payment cancelled',
-          }),
+          onPressed:
+              _isProcessing
+                  ? null
+                  : () => Navigator.of(
+                    context,
+                  ).pop({'success': false, 'message': 'Payment cancelled'}),
           child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
         ),
         ElevatedButton(
@@ -710,18 +764,19 @@ class _CardPaymentDialogState extends State<CardPaymentDialog> {
             backgroundColor: const Color(0xFFFFD700),
             foregroundColor: Colors.black,
           ),
-          child: _isProcessing
-              ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
-                  ),
-                )
-              : const Text('Subscribe'),
+          child:
+              _isProcessing
+                  ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
+                    ),
+                  )
+                  : const Text('Subscribe'),
         ),
       ],
     );
   }
-} 
+}

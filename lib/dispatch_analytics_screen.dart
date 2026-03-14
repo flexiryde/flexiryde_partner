@@ -5,12 +5,15 @@ import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'services/dispatch_service.dart';
 import 'services/subscription_service.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 
 class DispatchAnalyticsScreen extends StatefulWidget {
   const DispatchAnalyticsScreen({super.key});
 
   @override
-  State<DispatchAnalyticsScreen> createState() => _DispatchAnalyticsScreenState();
+  State<DispatchAnalyticsScreen> createState() =>
+      _DispatchAnalyticsScreenState();
 }
 
 class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
@@ -19,7 +22,7 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
   bool _isLoading = true;
   bool _hasEliteProAccess = false;
   Map<String, dynamic> _dispatchStats = {};
-  
+
   // Analytics data
   List<Map<String, dynamic>> _priorityData = [];
   List<Map<String, dynamic>> _rideValueData = [];
@@ -59,7 +62,7 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
     try {
       // Load dispatch statistics
       final stats = await DispatchService.getDispatchStats();
-      
+
       // Generate sample analytics data
       final priorityData = _generatePriorityData();
       final rideValueData = _generateRideValueData();
@@ -80,11 +83,31 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
 
   List<Map<String, dynamic>> _generatePriorityData() {
     return [
-      {'category': 'ElitePro Priority', 'percentage': 85.0, 'color': const Color(0xFFFFD700)},
-      {'category': 'Distance Priority', 'percentage': 65.0, 'color': Colors.blue},
-      {'category': 'Rating Priority', 'percentage': 78.0, 'color': Colors.green},
-      {'category': 'Availability Priority', 'percentage': 72.0, 'color': Colors.orange},
-      {'category': 'Ride Value Priority', 'percentage': 90.0, 'color': Colors.purple},
+      {
+        'category': 'ElitePro Priority',
+        'percentage': 85.0,
+        'color': const Color(0xFFFFD700),
+      },
+      {
+        'category': 'Distance Priority',
+        'percentage': 65.0,
+        'color': Colors.blue,
+      },
+      {
+        'category': 'Rating Priority',
+        'percentage': 78.0,
+        'color': Colors.green,
+      },
+      {
+        'category': 'Availability Priority',
+        'percentage': 72.0,
+        'color': Colors.orange,
+      },
+      {
+        'category': 'Ride Value Priority',
+        'percentage': 90.0,
+        'color': Colors.purple,
+      },
     ];
   }
 
@@ -111,94 +134,125 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
   }
 
   void _showEliteProRequiredDialog() {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1D1D1D),
-        title: Row(
-          children: [
-            const Icon(Icons.star, color: Color(0xFFFFD700), size: 32),
-            const SizedBox(width: 12),
-            const Text(
-              'ElitePro Required',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+      builder:
+          (context) => AlertDialog(
+            backgroundColor: theme.dialogBackgroundColor,
+            title: Row(
+              children: [
+                Icon(Icons.star, color: colorScheme.primary, size: 32),
+                const SizedBox(width: 12),
+                Text(
+                  'ElitePro Required',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: theme.textTheme.bodyLarge?.color,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-        content: const Text(
-          'Dispatch analytics are exclusive to ElitePro partners. Upgrade to ElitePro to access priority dispatch insights and performance metrics.',
-          style: TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              Navigator.pushNamed(context, '/subscription');
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFFD700),
-              foregroundColor: Colors.black,
+            content: Text(
+              'Dispatch analytics are exclusive to ElitePro partners. Upgrade to ElitePro to access priority dispatch insights and performance metrics.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.textTheme.bodySmall?.color,
+              ),
             ),
-            child: const Text('Upgrade to ElitePro'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(
+                  'Cancel',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.textTheme.bodySmall?.color,
+                  ),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  Navigator.pushNamed(context, '/subscription');
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: colorScheme.onPrimary,
+                ),
+                child: const Text('Upgrade to ElitePro'),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
   void _showErrorSnackBar(String message) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.red,
+        content: Text(
+          message,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: colorScheme.onError,
+          ),
+        ),
+        backgroundColor: colorScheme.error,
         behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     if (!_hasEliteProAccess) {
       return Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: colorScheme.background,
         appBar: AppBar(
-          backgroundColor: Colors.black,
+          backgroundColor: colorScheme.background,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            icon: Icon(Icons.arrow_back, color: theme.iconTheme.color),
             onPressed: () => Navigator.of(context).pop(),
           ),
-          title: const Text(
+          title: Text(
             'Dispatch Analytics',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: theme.textTheme.titleLarge?.copyWith(
+              color: theme.textTheme.bodyLarge?.color,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
-        body: const Center(
+        body: Center(
           child: Text(
             'ElitePro access required',
-            style: TextStyle(color: Colors.white70),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.textTheme.bodySmall?.color,
+            ),
           ),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: colorScheme.background,
       appBar: AppBar(
-        backgroundColor: Colors.black,
+        backgroundColor: colorScheme.background,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: Icon(Icons.arrow_back, color: theme.iconTheme.color),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
+        title: Text(
           'Dispatch Analytics',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: theme.textTheme.titleLarge?.copyWith(
+            color: theme.textTheme.bodyLarge?.color,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         actions: [
           IconButton(
@@ -218,16 +272,19 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
           ],
         ),
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Colors.white))
-          : TabBarView(
-              controller: _tabController,
-              children: [
-                _buildOverviewTab(),
-                _buildPriorityTab(),
-                _buildPerformanceTab(),
-              ],
-            ),
+      body:
+          _isLoading
+              ? const Center(
+                child: CircularProgressIndicator(color: Colors.white),
+              )
+              : TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildOverviewTab(),
+                  _buildPriorityTab(),
+                  _buildPerformanceTab(),
+                ],
+              ),
     );
   }
 
@@ -284,13 +341,18 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
     );
   }
 
-  Widget _buildStatCard(String title, String value, IconData icon, Color color) {
+  Widget _buildStatCard(
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFF1D1D1D),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -314,10 +376,7 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
           const SizedBox(height: 4),
           Text(
             title,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 12,
-            ),
+            style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
         ],
       ),
@@ -368,7 +427,10 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
                           fontSize: 10,
                         );
                         return Text(
-                          _priorityData[value.toInt()]['category'].toString().split(' ').first,
+                          _priorityData[value.toInt()]['category']
+                              .toString()
+                              .split(' ')
+                              .first,
                           style: style,
                         );
                       },
@@ -384,41 +446,34 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
                           fontWeight: FontWeight.bold,
                           fontSize: 10,
                         );
-                        return Text(
-                          '${value.toInt()}%',
-                          style: style,
-                        );
+                        return Text('${value.toInt()}%', style: style);
                       },
                     ),
                   ),
                 ),
-                borderData: FlBorderData(
-                  show: false,
-                ),
-                barGroups: _priorityData.asMap().entries.map((entry) {
-                  return BarChartGroupData(
-                    x: entry.key,
-                    barRods: [
-                      BarChartRodData(
-                        toY: entry.value['percentage'],
-                        color: entry.value['color'],
-                        width: 20,
-                        borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(4),
-                          topRight: Radius.circular(4),
-                        ),
-                      ),
-                    ],
-                  );
-                }).toList(),
+                borderData: FlBorderData(show: false),
+                barGroups:
+                    _priorityData.asMap().entries.map((entry) {
+                      return BarChartGroupData(
+                        x: entry.key,
+                        barRods: [
+                          BarChartRodData(
+                            toY: entry.value['percentage'],
+                            color: entry.value['color'],
+                            width: 20,
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(4),
+                              topRight: Radius.circular(4),
+                            ),
+                          ),
+                        ],
+                      );
+                    }).toList(),
                 gridData: FlGridData(
                   show: true,
                   horizontalInterval: 25,
                   getDrawingHorizontalLine: (value) {
-                    return FlLine(
-                      color: Colors.grey[800]!,
-                      strokeWidth: 1,
-                    );
+                    return FlLine(color: Colors.grey[800]!, strokeWidth: 1);
                   },
                 ),
               ),
@@ -450,11 +505,26 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
           ),
           child: Column(
             children: [
-              _buildActivityItem('Premium ride assigned', 'Lagos Airport → Victoria Island', 'ElitePro Partner', '2 min ago'),
+              _buildActivityItem(
+                'Premium ride assigned',
+                'Lagos Airport → Victoria Island',
+                'ElitePro Partner',
+                '2 min ago',
+              ),
               const Divider(color: Colors.white24, height: 32),
-              _buildActivityItem('High-value ride priority', 'Ikeja → Lekki', 'ElitePro Partner', '5 min ago'),
+              _buildActivityItem(
+                'High-value ride priority',
+                'Ikeja → Lekki',
+                'ElitePro Partner',
+                '5 min ago',
+              ),
               const Divider(color: Colors.white24, height: 32),
-              _buildActivityItem('Standard ride assigned', 'Surulere → Yaba', 'Standard Partner', '8 min ago'),
+              _buildActivityItem(
+                'Standard ride assigned',
+                'Surulere → Yaba',
+                'Standard Partner',
+                '8 min ago',
+              ),
             ],
           ),
         ),
@@ -462,7 +532,12 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
     );
   }
 
-  Widget _buildActivityItem(String title, String subtitle, String partner, String time) {
+  Widget _buildActivityItem(
+    String title,
+    String subtitle,
+    String partner,
+    String time,
+  ) {
     return Row(
       children: [
         Container(
@@ -488,10 +563,7 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
               ),
               Text(
                 subtitle,
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 12,
-                ),
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
               ),
             ],
           ),
@@ -509,10 +581,7 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
             ),
             Text(
               time,
-              style: const TextStyle(
-                color: Colors.white70,
-                fontSize: 12,
-              ),
+              style: const TextStyle(color: Colors.white70, fontSize: 12),
             ),
           ],
         ),
@@ -578,7 +647,10 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
                           fontSize: 8,
                         );
                         return Text(
-                          _rideValueData[value.toInt()]['value'].toString().split(' ').first,
+                          _rideValueData[value.toInt()]['value']
+                              .toString()
+                              .split(' ')
+                              .first,
                           style: style,
                         );
                       },
@@ -594,51 +666,44 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
                           fontWeight: FontWeight.bold,
                           fontSize: 10,
                         );
-                        return Text(
-                          value.toInt().toString(),
-                          style: style,
-                        );
+                        return Text(value.toInt().toString(), style: style);
                       },
                     ),
                   ),
                 ),
-                borderData: FlBorderData(
-                  show: false,
-                ),
-                barGroups: _rideValueData.asMap().entries.map((entry) {
-                  final data = entry.value;
-                  return BarChartGroupData(
-                    x: entry.key,
-                    barRods: [
-                      BarChartRodData(
-                        toY: data['count'].toDouble(),
-                        color: Colors.grey[600]!,
-                        width: 15,
-                        borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(2),
-                          topRight: Radius.circular(2),
-                        ),
-                      ),
-                      BarChartRodData(
-                        toY: data['eliteProCount'].toDouble(),
-                        color: const Color(0xFFFFD700),
-                        width: 15,
-                        borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(2),
-                          topRight: Radius.circular(2),
-                        ),
-                      ),
-                    ],
-                  );
-                }).toList(),
+                borderData: FlBorderData(show: false),
+                barGroups:
+                    _rideValueData.asMap().entries.map((entry) {
+                      final data = entry.value;
+                      return BarChartGroupData(
+                        x: entry.key,
+                        barRods: [
+                          BarChartRodData(
+                            toY: data['count'].toDouble(),
+                            color: Colors.grey[600]!,
+                            width: 15,
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(2),
+                              topRight: Radius.circular(2),
+                            ),
+                          ),
+                          BarChartRodData(
+                            toY: data['eliteProCount'].toDouble(),
+                            color: const Color(0xFFFFD700),
+                            width: 15,
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(2),
+                              topRight: Radius.circular(2),
+                            ),
+                          ),
+                        ],
+                      );
+                    }).toList(),
                 gridData: FlGridData(
                   show: true,
                   horizontalInterval: 100,
                   getDrawingHorizontalLine: (value) {
-                    return FlLine(
-                      color: Colors.grey[800]!,
-                      strokeWidth: 1,
-                    );
+                    return FlLine(color: Colors.grey[800]!, strokeWidth: 1);
                   },
                 ),
               ),
@@ -648,21 +713,19 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 12,
-                height: 12,
-                color: Colors.grey[600],
-              ),
+              Container(width: 12, height: 12, color: Colors.grey[600]),
               const SizedBox(width: 8),
-              const Text('Total', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              const Text(
+                'Total',
+                style: TextStyle(color: Colors.white70, fontSize: 12),
+              ),
               const SizedBox(width: 24),
-              Container(
-                width: 12,
-                height: 12,
-                color: const Color(0xFFFFD700),
-              ),
+              Container(width: 12, height: 12, color: const Color(0xFFFFD700)),
               const SizedBox(width: 8),
-              const Text('ElitePro', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              const Text(
+                'ElitePro',
+                style: TextStyle(color: Colors.white70, fontSize: 12),
+              ),
             ],
           ),
         ],
@@ -708,14 +771,20 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
             flex: 2,
             child: Text(
               factor,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           Expanded(
             flex: 1,
             child: Text(
               weight,
-              style: const TextStyle(color: const Color(0xFFFFD700), fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: const Color(0xFFFFD700),
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           Expanded(
@@ -773,16 +842,10 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
                   horizontalInterval: 1,
                   verticalInterval: 1,
                   getDrawingHorizontalLine: (value) {
-                    return FlLine(
-                      color: Colors.grey[800]!,
-                      strokeWidth: 1,
-                    );
+                    return FlLine(color: Colors.grey[800]!, strokeWidth: 1);
                   },
                   getDrawingVerticalLine: (value) {
-                    return FlLine(
-                      color: Colors.grey[800]!,
-                      strokeWidth: 1,
-                    );
+                    return FlLine(color: Colors.grey[800]!, strokeWidth: 1);
                   },
                 ),
                 titlesData: FlTitlesData(
@@ -821,10 +884,7 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
                           fontWeight: FontWeight.bold,
                           fontSize: 10,
                         );
-                        return Text(
-                          '${value.toInt()}m',
-                          style: style,
-                        );
+                        return Text('${value.toInt()}m', style: style);
                       },
                       reservedSize: 42,
                     ),
@@ -840,9 +900,13 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
                 maxY: 5,
                 lineBarsData: [
                   LineChartBarData(
-                    spots: _responseTimeData.asMap().entries.map((entry) {
-                      return FlSpot(entry.key.toDouble(), entry.value['elitePro']);
-                    }).toList(),
+                    spots:
+                        _responseTimeData.asMap().entries.map((entry) {
+                          return FlSpot(
+                            entry.key.toDouble(),
+                            entry.value['elitePro'],
+                          );
+                        }).toList(),
                     isCurved: true,
                     gradient: const LinearGradient(
                       colors: [Color(0xFFFFD700), Color(0xFFFFA500)],
@@ -864,16 +928,20 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
                       show: true,
                       gradient: LinearGradient(
                         colors: [
-                          const Color(0xFFFFD700).withOpacity(0.3),
-                          const Color(0xFFFFD700).withOpacity(0.1),
+                          const Color(0xFFFFD700).withValues(alpha: 0.3),
+                          const Color(0xFFFFD700).withValues(alpha: 0.1),
                         ],
                       ),
                     ),
                   ),
                   LineChartBarData(
-                    spots: _responseTimeData.asMap().entries.map((entry) {
-                      return FlSpot(entry.key.toDouble(), entry.value['standard']);
-                    }).toList(),
+                    spots:
+                        _responseTimeData.asMap().entries.map((entry) {
+                          return FlSpot(
+                            entry.key.toDouble(),
+                            entry.value['standard'],
+                          );
+                        }).toList(),
                     isCurved: true,
                     gradient: const LinearGradient(
                       colors: [Colors.grey, Colors.grey],
@@ -895,8 +963,8 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
                       show: true,
                       gradient: LinearGradient(
                         colors: [
-                          Colors.grey.withOpacity(0.3),
-                          Colors.grey.withOpacity(0.1),
+                          Colors.grey.withValues(alpha: 0.3),
+                          Colors.grey.withValues(alpha: 0.1),
                         ],
                       ),
                     ),
@@ -909,21 +977,19 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 12,
-                height: 12,
-                color: const Color(0xFFFFD700),
-              ),
+              Container(width: 12, height: 12, color: const Color(0xFFFFD700)),
               const SizedBox(width: 8),
-              const Text('ElitePro', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              const Text(
+                'ElitePro',
+                style: TextStyle(color: Colors.white70, fontSize: 12),
+              ),
               const SizedBox(width: 24),
-              Container(
-                width: 12,
-                height: 12,
-                color: Colors.grey,
-              ),
+              Container(width: 12, height: 12, color: Colors.grey),
               const SizedBox(width: 8),
-              const Text('Standard', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              const Text(
+                'Standard',
+                style: TextStyle(color: Colors.white70, fontSize: 12),
+              ),
             ],
           ),
         ],
@@ -950,9 +1016,18 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
             ),
           ),
           const SizedBox(height: 16),
-          _buildMetricRow('ElitePro Ride %', '${_dispatchStats['eliteProRidePercentage']?.toStringAsFixed(1) ?? '0.0'}%'),
-          _buildMetricRow('High-Value Ride %', '${_dispatchStats['highValueRidePercentage']?.toStringAsFixed(1) ?? '0.0'}%'),
-          _buildMetricRow('ElitePro High-Value %', '${_dispatchStats['eliteProHighValuePercentage']?.toStringAsFixed(1) ?? '0.0'}%'),
+          _buildMetricRow(
+            'ElitePro Ride %',
+            '${_dispatchStats['eliteProRidePercentage']?.toStringAsFixed(1) ?? '0.0'}%',
+          ),
+          _buildMetricRow(
+            'High-Value Ride %',
+            '${_dispatchStats['highValueRidePercentage']?.toStringAsFixed(1) ?? '0.0'}%',
+          ),
+          _buildMetricRow(
+            'ElitePro High-Value %',
+            '${_dispatchStats['eliteProHighValuePercentage']?.toStringAsFixed(1) ?? '0.0'}%',
+          ),
           _buildMetricRow('Average Response Time', '2.1 minutes'),
           _buildMetricRow('Priority Success Rate', '92.5%'),
         ],
@@ -966,10 +1041,7 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: const TextStyle(color: Colors.white70),
-          ),
+          Text(label, style: const TextStyle(color: Colors.white70)),
           Text(
             value,
             style: const TextStyle(
@@ -981,4 +1053,4 @@ class _DispatchAnalyticsScreenState extends State<DispatchAnalyticsScreen>
       ),
     );
   }
-} 
+}

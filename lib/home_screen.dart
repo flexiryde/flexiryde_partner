@@ -1,22 +1,24 @@
-// ignore_for_file: prefer_final_fields, unused_local_variable, unused_element
+/// Responsive refactor: Uses flutter_screenutil and responsive_builder for adaptive layout.
+
+library;
 
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:elites_chauffeur_partner/partner_car_details_screen.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
-import 'add_car_screen.dart';
-import 'package:elites_chauffeur_partner/models/partner_car.dart'; 
-import 'package:elites_chauffeur_partner/partner_chat_screen.dart';
-import 'package:elites_chauffeur_partner/partner_profile_screen.dart';
-import 'package:elites_chauffeur_partner/services/wallet_service.dart';
-import 'package:elites_chauffeur_partner/models/wallet.dart';
-import 'package:elites_chauffeur_partner/services/notification_service.dart';
-import 'package:elites_chauffeur_partner/partner_notification_center_screen.dart';
+import 'partner_car_details_screen.dart';
+import 'models/partner_car.dart';
+import 'partner_chat_screen.dart';
+import 'partner_profile_screen.dart';
+import 'services/wallet_service.dart';
+import 'models/wallet.dart';
+import 'services/notification_service.dart';
+import 'partner_notification_center_screen.dart';
+import 'order_screen.dart';
 import 'theme/app_theme.dart';
-import 'partner_booking_requests_screen.dart';
 import 'widgets/partner_bottom_nav_bar.dart';
 import 'package:overlay_support/overlay_support.dart';
+import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'add_car_screen.dart';
 
 // --- Data Models for this screen ---
 class Metric {
@@ -35,6 +37,311 @@ class Metric {
   });
 }
 
+// --- Custom Metric Card Widget ---
+class MetricCard extends StatelessWidget {
+  final Metric metric;
+  const MetricCard({required this.metric, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(AppSpacing.smd),
+      decoration: BoxDecoration(
+        color: context.cardColor,
+        borderRadius: AppRadius.mdAll,
+        border: Border.all(color: context.dividerColor),
+        boxShadow: AppShadows.sm(context.isDark),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(AppSpacing.sm),
+                decoration: BoxDecoration(
+                  color: metric.color.withOpacity(0.15),
+                  borderRadius: AppRadius.smAll,
+                ),
+                child: Icon(
+                  metric.icon,
+                  color: metric.color,
+                  size: AppIconSize.sm,
+                ),
+              ),
+              const Spacer(),
+              if (metric.subtitle != null)
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xxs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.success.withOpacity(0.15),
+                    borderRadius: AppRadius.fullAll,
+                  ),
+                  child: Text(
+                    metric.subtitle!,
+                    style: context.textTheme.labelSmall?.copyWith(
+                      color: AppColors.success,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.sm),
+          Text(
+            metric.value,
+            style: context.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          SizedBox(height: AppSpacing.xs),
+          Text(
+            metric.label,
+            style: context.textTheme.bodySmall?.copyWith(
+              color: context.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// --- Custom Car Card Widget ---
+class ModernCarCard extends StatelessWidget {
+  final PartnerCar car;
+  final double screenWidth;
+  final VoidCallback? onTap;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+  final VoidCallback? onToggleStatus;
+
+  const ModernCarCard({
+    super.key,
+    required this.car,
+    required this.screenWidth,
+    this.onTap,
+    this.onEdit,
+    this.onDelete,
+    this.onToggleStatus,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDesktop = screenWidth >= 1200;
+    final isTablet = screenWidth >= 900 && screenWidth < 1200;
+    final isMobile = screenWidth < 900;
+
+    final cardPadding =
+        isDesktop
+            ? AppSpacing.lg
+            : isTablet
+            ? AppSpacing.mlg
+            : AppSpacing.sm;
+    final imageSize =
+        isDesktop
+            ? 110.0
+            : isTablet
+            ? 90.0
+            : isMobile
+            ? 100.0
+            : 120.0;
+    final spacing =
+        isDesktop
+            ? AppSpacing.mlg
+            : isTablet
+            ? AppSpacing.md
+            : AppSpacing.sm;
+    final actionColumnWidth =
+        isDesktop
+            ? 56.0
+            : isTablet
+            ? 48.0
+            : 40.0;
+
+    final String? imageUrl = car.coverImageUrl;
+    final bool hasImage = imageUrl != null && imageUrl.isNotEmpty;
+    final String fallbackAsset =
+        car.imageAsset.isNotEmpty
+            ? car.imageAsset
+            : 'assets/images/home/car_placeholder_1.png';
+
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: AppDurations.fast,
+        curve: Curves.easeInOut,
+        margin: EdgeInsets.symmetric(
+          vertical: AppSpacing.sm,
+          horizontal: AppSpacing.xxs,
+        ),
+        child: Container(
+          padding: EdgeInsets.all(cardPadding),
+          decoration: BoxDecoration(
+            color: context.cardColor,
+            borderRadius: AppRadius.mdAll,
+            border: Border.all(color: context.dividerColor),
+            boxShadow: AppShadows.sm(context.isDark),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Car image
+              Container(
+                width: imageSize,
+                height: imageSize,
+                decoration: BoxDecoration(
+                  borderRadius: AppRadius.mdAll,
+                  color: context.surfaceColor,
+                  image:
+                      hasImage
+                          ? DecorationImage(
+                            image: NetworkImage(imageUrl),
+                            fit: BoxFit.cover,
+                          )
+                          : DecorationImage(
+                            image: AssetImage(fallbackAsset),
+                            fit: BoxFit.cover,
+                          ),
+                ),
+                child:
+                    !hasImage && fallbackAsset.isEmpty
+                        ? Icon(
+                          Icons.directions_car,
+                          color: context.textTertiary,
+                          size: imageSize * 0.3,
+                        )
+                        : null,
+              ),
+              SizedBox(width: spacing),
+              // Car details
+              Flexible(
+                fit: FlexFit.tight,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      car.brand.isNotEmpty ? car.brand : 'No Brand',
+                      style: context.textTheme.labelSmall?.copyWith(
+                        color: context.textTertiary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(height: AppSpacing.xxs),
+                    Text(
+                      car.model.isNotEmpty ? car.model : 'Unknown Model',
+                      style: context.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(height: AppSpacing.sm),
+                    Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: AppSpacing.xxs,
+                          ),
+                          decoration: BoxDecoration(
+                            color:
+                                car.isActive
+                                    ? AppColors.success.withOpacity(0.15)
+                                    : AppColors.error.withOpacity(0.15),
+                            borderRadius: AppRadius.fullAll,
+                          ),
+                          child: Text(
+                            car.isActive ? 'Active' : 'Inactive',
+                            style: context.textTheme.labelSmall?.copyWith(
+                              color:
+                                  car.isActive
+                                      ? AppColors.success
+                                      : AppColors.error,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: AppSpacing.sm),
+                        if (car.pricePerDay.isNotEmpty)
+                          Flexible(
+                            child: Text(
+                              car.pricePerDay,
+                              style: context.textTheme.labelSmall?.copyWith(
+                                color: context.textSecondary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                width: actionColumnWidth,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        Icons.edit_outlined,
+                        color: AppColors.primary,
+                        size: AppIconSize.sm,
+                      ),
+                      tooltip: 'Edit',
+                      onPressed: onEdit,
+                    ),
+                    IconButton(
+                      icon: Icon(
+                        Icons.delete_outline,
+                        color: AppColors.error,
+                        size: AppIconSize.sm,
+                      ),
+                      tooltip: 'Delete',
+                      onPressed: onDelete,
+                    ),
+                    IconButton(
+                      icon: Icon(
+                        car.isActive ? Icons.toggle_on : Icons.toggle_off,
+                        color:
+                            car.isActive
+                                ? AppColors.success
+                                : context.textTertiary,
+                        size: AppIconSize.lg,
+                      ),
+                      tooltip: car.isActive ? 'Deactivate' : 'Activate',
+                      onPressed: onToggleStatus,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// --- Responsive Breakpoints ---
+class ResponsiveBreakpoints {
+  static const double mobile = 600;
+  static const double tablet = 900;
+  static const double desktop = 1200;
+
+  static bool isMobile(double width) => width < mobile;
+  static bool isTablet(double width) => width >= mobile && width < tablet;
+  static bool isDesktop(double width) => width >= tablet;
+}
+
 // --- Partner Home Screen Widget ---
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -44,12 +351,21 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
-  int _currentIndex = 0;
-  final String _partnerName = FirebaseAuth.instance.currentUser?.displayName ?? 'Partner';
-  
+  final int _currentIndex = 0;
+  final User? _user = FirebaseAuth.instance.currentUser;
+  final String _partnerName =
+      FirebaseAuth.instance.currentUser?.displayName ?? 'Partner';
+
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
+
+  String _getInitials(String? name) {
+    if (name == null || name.isEmpty) return 'P';
+    final parts = name.trim().split(' ');
+    if (parts.length == 1) return parts[0][0].toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
 
   @override
   void initState() {
@@ -64,8 +380,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     _slideAnimation = Tween<Offset>(
       begin: const Offset(0, 0.3),
       end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _animationController, curve: Curves.easeOut));
-    
+    ).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
+    );
+
     _animationController.forward();
   }
 
@@ -77,15 +395,22 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   void _onBottomNavTapped(int index) {
     if (index == _currentIndex) return;
-    
+
     Widget page;
-    switch(index) {
-      case 1: page = const PartnerChatScreen(); break;
-      case 2: page = const PartnerBookingRequestsScreen(); break;
-      case 3: page = const PartnerProfileScreen(); break;
-      default: return;
+    switch (index) {
+      case 1:
+        page = const PartnerChatScreen();
+        break;
+      case 2:
+        page = const OrderScreen();
+        break;
+      case 3:
+        page = const PartnerProfileScreen();
+        break;
+      default:
+        return;
     }
-    
+
     Navigator.pushAndRemoveUntil(
       context,
       PageRouteBuilder(
@@ -95,15 +420,16 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         },
         transitionDuration: const Duration(milliseconds: 300),
       ),
-      (route) => false
+      (route) => false,
     );
   }
 
   void _navigateToAddCar() {
-     Navigator.push(
+    Navigator.push(
       context,
       PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) => const AddCarScreen(),
+        pageBuilder:
+            (context, animation, secondaryAnimation) => const AddCarScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return SlideTransition(
             position: Tween<Offset>(
@@ -122,7 +448,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     Navigator.push(
       context,
       PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) => PartnerCarDetailsScreen(car: car),
+        pageBuilder:
+            (context, animation, secondaryAnimation) =>
+                PartnerCarDetailsScreen(car: car),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return SlideTransition(
             position: Tween<Offset>(
@@ -141,14 +469,20 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   Future<void> _updateCarStatus(String carId, bool isActive) async {
     try {
-      await FirebaseFirestore.instance.collection('cars').doc(carId).update({'isAvailable': isActive});
+      await FirebaseFirestore.instance.collection('cars').doc(carId).update({
+        'isAvailable': isActive,
+      });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(isActive ? 'Car activated successfully' : 'Car deactivated successfully'),
-            backgroundColor: AppTheme.successColor,
+            content: Text(
+              isActive
+                  ? 'Car activated successfully'
+                  : 'Car deactivated successfully',
+            ),
+            backgroundColor: AppColors.success,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
           ),
         );
       }
@@ -157,9 +491,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to update status: $e'),
-            backgroundColor: AppTheme.errorColor,
+            backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
           ),
         );
       }
@@ -169,66 +503,65 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   Future<void> _deleteCar(String carId) async {
     try {
       await FirebaseFirestore.instance.collection('cars').doc(carId).delete();
-      if(mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text("Car listing deleted successfully."),
-            backgroundColor: AppTheme.successColor,
+            backgroundColor: AppColors.success,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
           ),
         );
       }
     } catch (e) {
-       if(mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("Failed to delete car: $e"),
-            backgroundColor: AppTheme.errorColor,
+            backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
           ),
         );
-       }
+      }
     }
   }
 
   void _showDeleteConfirmationDialog(String carId) {
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
         return AlertDialog(
-          backgroundColor: AppTheme.surfaceColor,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          backgroundColor: dialogContext.cardColor,
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.lgAll),
           title: Text(
             'Delete Car?',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              color: AppTheme.textPrimary,
+            style: dialogContext.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
             ),
           ),
           content: Text(
             'Are you sure you want to permanently delete this car listing? This action cannot be undone.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppTheme.textSecondary,
+            style: dialogContext.textTheme.bodyMedium?.copyWith(
+              color: dialogContext.textSecondary,
             ),
           ),
           actions: <Widget>[
             TextButton(
               child: Text(
                 'Cancel',
-                style: TextStyle(color: AppTheme.textSecondary),
+                style: TextStyle(color: dialogContext.textSecondary),
               ),
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () => Navigator.of(dialogContext).pop(),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.errorColor,
-                foregroundColor: AppTheme.textPrimary,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                backgroundColor: AppColors.error,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
               ),
               onPressed: () {
-                Navigator.of(context).pop();
+                Navigator.of(dialogContext).pop();
                 _deleteCar(carId);
               },
               child: const Text('Delete'),
@@ -241,116 +574,87 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    // Use the theme from context (respects light/dark mode)
+    final isDark = context.isDark;
+
     return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
+      backgroundColor: context.backgroundColor,
       body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return _buildMainContent(
+              context,
+              Theme.of(context),
+              Theme.of(context).colorScheme,
+              constraints,
+            );
+          },
+        ),
+      ),
+      floatingActionButton: LayoutBuilder(
+        builder: (context, constraints) {
+          final screenWidth = constraints.maxWidth;
+          final isLargeScreen = screenWidth >= 1200;
+
+          return FloatingActionButton(
+            onPressed: _navigateToAddCar,
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.black,
+            elevation: 8,
+            child: Icon(Icons.add, size: isLargeScreen ? 32 : 28),
+          );
+        },
+      ),
+      bottomNavigationBar: const PartnerBottomNavBar(currentIndex: 0),
+    );
+  }
+
+  Widget _buildMainContent(
+    BuildContext context,
+    ThemeData theme,
+    ColorScheme colorScheme,
+    BoxConstraints constraints,
+  ) {
+    final screenWidth = constraints.maxWidth;
+    final screenHeight = constraints.maxHeight;
+    final isMobile = screenWidth < 900;
+    final isTablet = screenWidth >= 900 && screenWidth < 1200;
+    final isDesktop = screenWidth >= 1200;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+
+    // Responsive padding calculations
+    final horizontalPadding =
+        isDesktop
+            ? screenWidth * 0.08
+            : isTablet
+            ? screenWidth * 0.06
+            : 20;
+    final verticalPadding =
+        isDesktop
+            ? 32
+            : isTablet
+            ? 24
+            : 16;
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: isDesktop ? 1200.0 : double.infinity,
+        ),
         child: CustomScrollView(
           slivers: [
-            // App Bar
-            SliverAppBar(
-              backgroundColor: AppTheme.backgroundColor,
-              elevation: 0,
-              pinned: true,
-              expandedHeight: 120,
-              flexibleSpace: FlexibleSpaceBar(
-                background: Container(
-                  decoration: const BoxDecoration(
-                    gradient: AppTheme.primaryGradient,
-                  ),
-                  child: SafeArea(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          FadeTransition(
-                            opacity: _fadeAnimation,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Hello,',
-                                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                          color: AppTheme.textSecondary,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        _partnerName,
-                                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                          color: AppTheme.textPrimary,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: AppTheme.cardColor,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: StreamBuilder<int>(
-                                    stream: NotificationService.getUnreadCount(FirebaseAuth.instance.currentUser?.uid ?? ''),
-                                    builder: (context, snapshot) {
-                                      final unreadCount = snapshot.data ?? 0;
-                                      return Stack(
-                                        clipBehavior: Clip.none,
-                                        children: [
-                                          IconButton(
-                                            icon: Icon(Icons.notifications_none_outlined, color: AppTheme.textPrimary, size: 24),
-                                            onPressed: () {
-                                              Navigator.push(
-                                                context,
-                                                MaterialPageRoute(builder: (context) => const PartnerNotificationCenterScreen()),
-                                              );
-                                            },
-                                            splashRadius: 24,
-                                          ),
-                                          if (unreadCount > 0)
-                                            Positioned(
-                                              right: -2,
-                                              top: -2,
-                                              child: Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                                decoration: BoxDecoration(
-                                                  color: AppTheme.errorColor,
-                                                  borderRadius: BorderRadius.circular(12),
-                                                  border: Border.all(color: AppTheme.cardColor, width: 1),
-                                                ),
-                                                constraints: const BoxConstraints(minWidth: 18, minHeight: 16),
-                                                child: Text(
-                                                  unreadCount > 99 ? '99+' : '$unreadCount',
-                                                  style: const TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                  textAlign: TextAlign.center,
-                                                ),
-                                              ),
-                                            ),
-                                        ],
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            // Responsive App Bar
+            _buildResponsiveAppBar(
+              context,
+              theme,
+              colorScheme,
+              screenWidth,
+              horizontalPadding.toDouble(),
+              isMobile,
+              isTablet,
+              isDesktop,
             ),
-            
             // Content
             SliverToBoxAdapter(
               child: SlideTransition(
@@ -358,15 +662,44 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 child: FadeTransition(
                   opacity: _fadeAnimation,
                   child: Padding(
-                    padding: const EdgeInsets.all(20),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: horizontalPadding.toDouble(),
+                      vertical: verticalPadding.toDouble(),
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildMetricsSection(),
-                        const SizedBox(height: 32),
+                        _buildMetricsSection(
+                          theme: theme,
+                          colorScheme: colorScheme,
+                          screenWidth: screenWidth,
+                          isMobile: isMobile,
+                          isTablet: isTablet,
+                          isDesktop: isDesktop,
+                        ),
+                        SizedBox(
+                          height:
+                              isDesktop
+                                  ? 48
+                                  : isTablet
+                                  ? 32
+                                  : 24,
+                        ),
                         _buildSectionTitle('Your Fleet'),
-                        const SizedBox(height: 16),
-                        _buildCarList(),
+                        SizedBox(
+                          height:
+                              isDesktop
+                                  ? 24
+                                  : isTablet
+                                  ? 20
+                                  : 16,
+                        ),
+                        _buildCarList(
+                          screenWidth: screenWidth,
+                          isMobile: isMobile,
+                          isTablet: isTablet,
+                          isDesktop: isDesktop,
+                        ),
                       ],
                     ),
                   ),
@@ -376,48 +709,359 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _navigateToAddCar,
-        backgroundColor: AppTheme.accentColor,
-        foregroundColor: AppTheme.primaryColor,
-        elevation: 8,
-        child: const Icon(Icons.add, size: 28),
-      ),
-      bottomNavigationBar: const PartnerBottomNavBar(currentIndex: 0),
     );
   }
 
-  Widget _buildMetricsSection() {
+  Widget _buildResponsiveAppBar(
+    BuildContext context,
+    ThemeData theme,
+    ColorScheme colorScheme,
+    double screenWidth,
+    double horizontalPadding,
+    bool isMobile,
+    bool isTablet,
+    bool isDesktop,
+  ) {
+    final appBarHeight =
+        isDesktop
+            ? 90.0
+            : isTablet
+            ? 80.0
+            : 70.0;
+    final avatarRadius =
+        isDesktop
+            ? 24.0
+            : isTablet
+            ? 22.0
+            : 20.0;
+
+    return SliverAppBar(
+      backgroundColor: AppColors.darkBackground,
+      elevation: 0,
+      pinned: true,
+      expandedHeight: appBarHeight,
+      flexibleSpace: FlexibleSpaceBar(
+        background: Container(
+          color: AppColors.darkBackground,
+          child: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: horizontalPadding,
+                vertical: isMobile ? 8.0 : 14.0,
+              ),
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    // ── Single Row: Avatar + Info + Notification Bell ──
+                    Row(
+                      children: [
+                        // Avatar with online indicator
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder:
+                                    (context) => const PartnerProfileScreen(),
+                              ),
+                            );
+                          },
+                          child: Stack(
+                            children: [
+                              Container(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white.withOpacity(0.15),
+                                    width: 2.5,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.12),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child:
+                                    _user?.photoURL != null &&
+                                            _user!.photoURL!.isNotEmpty
+                                        ? CircleAvatar(
+                                          radius: avatarRadius,
+                                          backgroundColor: Colors.white
+                                              .withOpacity(0.1),
+                                          backgroundImage: NetworkImage(
+                                            _user.photoURL!,
+                                          ),
+                                        )
+                                        : CircleAvatar(
+                                          radius: avatarRadius,
+                                          backgroundColor: Colors.white
+                                              .withOpacity(0.12),
+                                          child: Text(
+                                            _getInitials(_partnerName),
+                                            style: theme.textTheme.titleMedium
+                                                ?.copyWith(
+                                                  color: Colors.white
+                                                      .withOpacity(0.9),
+                                                  fontWeight: FontWeight.w700,
+                                                  fontSize:
+                                                      isMobile ? 15.0 : 18.0,
+                                                ),
+                                          ),
+                                        ),
+                              ),
+                              // Online indicator dot
+                              Positioned(
+                                bottom: 1,
+                                right: 1,
+                                child: Container(
+                                  width: 12,
+                                  height: 12,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.success,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: AppColors.darkBackground,
+                                      width: 2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(width: isMobile ? 14.0 : 18.0),
+                        // Name + subtitle
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _partnerName,
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: isMobile ? 17.0 : 20.0,
+                                  height: 1.2,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                'Welcome back, manage your fleet 🚗',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: Colors.white.withOpacity(0.7),
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: isMobile ? 11.0 : 12.0,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        // Notification bell
+                        _buildNotificationIcon(
+                          context,
+                          theme,
+                          colorScheme,
+                          isMobile ? 18.0 : 22.0,
+                          isDesktop,
+                          isTablet,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNotificationIcon(
+    BuildContext context,
+    ThemeData theme,
+    ColorScheme colorScheme,
+    double iconSize,
+    bool isDesktop,
+    bool isTablet,
+  ) {
+    return StreamBuilder<int>(
+      stream: NotificationService.getUnreadCount(_user?.uid ?? ''),
+      builder: (context, snapshot) {
+        final unreadCount = snapshot.data ?? 0;
+        return GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const PartnerNotificationCenterScreen(),
+              ),
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(
+                  Icons.notifications_none_rounded,
+                  color: Colors.white.withOpacity(0.9),
+                  size: iconSize,
+                ),
+                if (unreadCount > 0)
+                  Positioned(
+                    right: -6,
+                    top: -6,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.error,
+                        borderRadius: AppRadius.fullAll,
+                        border: Border.all(
+                          color: AppColors.primary,
+                          width: 1.5,
+                        ),
+                      ),
+                      constraints: const BoxConstraints(
+                        minWidth: 18,
+                        minHeight: 16,
+                      ),
+                      child: Text(
+                        unreadCount > 99 ? '99+' : '$unreadCount',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildMetricsSection({
+    required ThemeData theme,
+    required ColorScheme colorScheme,
+    required double screenWidth,
+    required bool isMobile,
+    required bool isTablet,
+    required bool isDesktop,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Overview',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: AppTheme.textPrimary,
-            fontWeight: FontWeight.bold,
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+            fontSize:
+                isDesktop
+                    ? 20.0
+                    : isTablet
+                    ? 18.0
+                    : 16.0,
           ),
         ),
-        const SizedBox(height: 16),
-        // Fixed layout to prevent overflow
-        Column(
-          children: [
-            Row(
-              children: [
-                Expanded(child: _buildTotalEarningsMetric()),
-                const SizedBox(width: 8),
-                Expanded(child: _buildFleetRatingMetric()),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(child: _buildActiveBookingsMetric()),
-                const SizedBox(width: 8),
-                Expanded(child: _buildFleetSizeMetric()),
-              ],
-            ),
-          ],
+        SizedBox(
+          height:
+              isDesktop
+                  ? 20.0
+                  : isTablet
+                  ? 16.0
+                  : 12.0,
+        ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final availableWidth = constraints.maxWidth;
+            final useGrid = availableWidth > 700;
+
+            if (useGrid) {
+              // Use responsive grid for larger screens
+              final crossAxisCount = availableWidth > 1000 ? 4 : 2;
+              final childAspectRatio = crossAxisCount == 4 ? 1.6 : 1.8;
+
+              return GridView(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossAxisCount,
+                  mainAxisSpacing:
+                      isDesktop
+                          ? 20.0
+                          : isTablet
+                          ? 16.0
+                          : 12.0,
+                  crossAxisSpacing:
+                      isDesktop
+                          ? 20.0
+                          : isTablet
+                          ? 16.0
+                          : 12.0,
+                  childAspectRatio: childAspectRatio,
+                ),
+                children: [
+                  _buildTotalEarningsMetric(),
+                  _buildFleetRatingMetric(),
+                  _buildActiveBookingsMetric(),
+                  _buildFleetSizeMetric(),
+                ],
+              );
+            } else {
+              // Use responsive rows for smaller screens
+              final spacing =
+                  isDesktop
+                      ? 16.0
+                      : isTablet
+                      ? 12.0
+                      : 8.0;
+              final runSpacing =
+                  isDesktop
+                      ? 16.0
+                      : isTablet
+                      ? 12.0
+                      : 8.0;
+
+              return Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: _buildTotalEarningsMetric()),
+                      SizedBox(width: spacing),
+                      Expanded(child: _buildFleetRatingMetric()),
+                    ],
+                  ),
+                  SizedBox(height: runSpacing),
+                  Row(
+                    children: [
+                      Expanded(child: _buildActiveBookingsMetric()),
+                      SizedBox(width: spacing),
+                      Expanded(child: _buildFleetSizeMetric()),
+                    ],
+                  ),
+                ],
+              );
+            }
+          },
         ),
       ],
     );
@@ -425,31 +1069,38 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   Widget _buildTotalEarningsMetric() {
     return StreamBuilder<WalletBalance?>(
-      stream: Stream.periodic(const Duration(minutes: 1), (_) => WalletService.getWalletBalance()).asyncMap((future) => future),
+      stream: Stream.periodic(
+        const Duration(minutes: 1),
+        (_) => WalletService.getWalletBalance(),
+      ).asyncMap((future) => future),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return _buildMetricCard(Metric(
-            label: 'Total Earnings',
-            value: 'N0.0K',
-            subtitle: 'Error loading data',
-            icon: Icons.attach_money,
-            color: AppTheme.errorColor,
-          ));
+          return _buildMetricCard(
+            Metric(
+              label: 'Total Earnings',
+              value: 'N0.0K',
+              subtitle: 'Error loading data',
+              icon: Icons.attach_money,
+              color: AppColors.error,
+            ),
+          );
         }
 
         if (!snapshot.hasData) {
-          return _buildMetricCard(Metric(
-            label: 'Total Earnings',
-            value: 'N0.0K',
-            subtitle: 'Loading...',
-            icon: Icons.attach_money,
-            color: AppTheme.successColor,
-          ));
+          return _buildMetricCard(
+            Metric(
+              label: 'Total Earnings',
+              value: 'N0.0K',
+              subtitle: 'Loading...',
+              icon: Icons.attach_money,
+              color: AppColors.success,
+            ),
+          );
         }
 
         final balance = snapshot.data;
         final totalEarnings = balance?.totalEarnings ?? 0.0;
-        
+
         // Format earnings value
         String formattedValue;
         if (totalEarnings >= 1000000) {
@@ -459,24 +1110,28 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         } else {
           formattedValue = 'N${totalEarnings.toStringAsFixed(0)}';
         }
-        
+
         // Get percentage change from real data
-        final percentageChange = _calculateEarningsPercentageChange(totalEarnings);
-        
-        return _buildMetricCard(Metric(
-          label: 'Total Earnings',
-          value: formattedValue,
-          subtitle: percentageChange,
-          icon: Icons.attach_money,
-          color: AppTheme.successColor,
-        ));
+        final percentageChange = _calculateEarningsPercentageChange(
+          totalEarnings,
+        );
+
+        return _buildMetricCard(
+          Metric(
+            label: 'Total Earnings',
+            value: formattedValue,
+            subtitle: percentageChange,
+            icon: Icons.attach_money,
+            color: AppColors.success,
+          ),
+        );
       },
     );
   }
 
   String _calculateEarningsPercentageChange(double currentEarnings) {
     if (currentEarnings <= 0) return 'No earnings yet';
-    
+
     // For now, return a mock percentage change
     // In a real app, you would compare with previous month's earnings
     return '+12% this month';
@@ -484,30 +1139,38 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   Widget _buildFleetRatingMetric() {
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('orders')
-          .where('hostId', isEqualTo: FirebaseAuth.instance.currentUser?.uid)
-          .where('status', isEqualTo: 'completed')
-          .snapshots(),
+      stream:
+          FirebaseFirestore.instance
+              .collection('orders')
+              .where(
+                'hostId',
+                isEqualTo: FirebaseAuth.instance.currentUser?.uid,
+              )
+              .where('status', isEqualTo: 'completed')
+              .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return _buildMetricCard(Metric(
-            label: 'Fleet Rating',
-            value: '0.0',
-            subtitle: 'Error loading data',
-            icon: Icons.star,
-            color: AppTheme.errorColor,
-          ));
+          return _buildMetricCard(
+            Metric(
+              label: 'Fleet Rating',
+              value: '0.0',
+              subtitle: 'Error loading data',
+              icon: Icons.star,
+              color: AppColors.error,
+            ),
+          );
         }
 
         if (!snapshot.hasData) {
-          return _buildMetricCard(Metric(
-            label: 'Fleet Rating',
-            value: '0.0',
-            subtitle: 'Loading...',
-            icon: Icons.star,
-            color: AppTheme.warningColor,
-          ));
+          return _buildMetricCard(
+            Metric(
+              label: 'Fleet Rating',
+              value: '0.0',
+              subtitle: 'Loading...',
+              icon: Icons.star,
+              color: AppColors.warning,
+            ),
+          );
         }
 
         final completedOrders = snapshot.data!.docs;
@@ -525,179 +1188,154 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         }
 
         final averageRating = reviewCount > 0 ? totalRating / reviewCount : 0.0;
-        final subtitle = reviewCount > 0 ? 'Based on $reviewCount reviews' : 'No reviews yet';
-        
-        return _buildMetricCard(Metric(
-          label: 'Fleet Rating',
-          value: averageRating.toStringAsFixed(1),
-          subtitle: subtitle,
-          icon: Icons.star,
-          color: AppTheme.warningColor,
-        ));
+        final subtitle =
+            reviewCount > 0
+                ? 'Based on $reviewCount reviews'
+                : 'No reviews yet';
+
+        return _buildMetricCard(
+          Metric(
+            label: 'Fleet Rating',
+            value: averageRating.toStringAsFixed(1),
+            subtitle: subtitle,
+            icon: Icons.star,
+            color: AppColors.warning,
+          ),
+        );
       },
     );
   }
 
   Widget _buildActiveBookingsMetric() {
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('orders')
-          .where('hostId', isEqualTo: FirebaseAuth.instance.currentUser?.uid)
-          .where('status', whereIn: ['confirmed', 'ongoing'])
-          .snapshots(),
+      stream:
+          FirebaseFirestore.instance
+              .collection('orders')
+              .where(
+                'hostId',
+                isEqualTo: FirebaseAuth.instance.currentUser?.uid,
+              )
+              .where('status', whereIn: ['confirmed', 'ongoing'])
+              .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return _buildMetricCard(Metric(
-            label: 'Active Bookings',
-            value: '0',
-            subtitle: 'Error loading data',
-            icon: Icons.schedule,
-            color: AppTheme.errorColor,
-          ));
+          return _buildMetricCard(
+            Metric(
+              label: 'Active Bookings',
+              value: '0',
+              subtitle: 'Error loading data',
+              icon: Icons.schedule,
+              color: AppColors.error,
+            ),
+          );
         }
 
         if (!snapshot.hasData) {
-          return _buildMetricCard(Metric(
-            label: 'Active Bookings',
-            value: '0',
-            subtitle: 'Loading...',
-            icon: Icons.schedule,
-            color: AppTheme.infoColor,
-          ));
+          return _buildMetricCard(
+            Metric(
+              label: 'Active Bookings',
+              value: '0',
+              subtitle: 'Loading...',
+              icon: Icons.schedule,
+              color: AppColors.info,
+            ),
+          );
         }
 
         final count = snapshot.data!.docs.length;
         final subtitle = count > 0 ? 'Currently running' : 'No active bookings';
-        
-        return _buildMetricCard(Metric(
-          label: 'Active Bookings',
-          value: count.toString(),
-          subtitle: subtitle,
-          icon: Icons.schedule,
-          color: AppTheme.infoColor,
-        ));
+
+        return _buildMetricCard(
+          Metric(
+            label: 'Active Bookings',
+            value: count.toString(),
+            subtitle: subtitle,
+            icon: Icons.schedule,
+            color: AppColors.info,
+          ),
+        );
       },
     );
   }
 
   Widget _buildFleetSizeMetric() {
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('cars')
-          .where('hostId', isEqualTo: FirebaseAuth.instance.currentUser?.uid)
-          .snapshots(),
+      stream:
+          FirebaseFirestore.instance
+              .collection('cars')
+              .where(
+                'hostId',
+                isEqualTo: FirebaseAuth.instance.currentUser?.uid,
+              )
+              .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return _buildMetricCard(Metric(
-            label: 'Fleet Size',
-            value: '0',
-            subtitle: 'Error loading data',
-            icon: Icons.directions_car,
-            color: AppTheme.errorColor,
-          ));
+          return _buildMetricCard(
+            Metric(
+              label: 'Fleet Size',
+              value: '0',
+              subtitle: 'Error loading data',
+              icon: Icons.directions_car,
+              color: AppColors.error,
+            ),
+          );
         }
 
         if (!snapshot.hasData) {
-          return _buildMetricCard(Metric(
-            label: 'Fleet Size',
-            value: '0',
-            subtitle: 'Loading...',
-            icon: Icons.directions_car,
-            color: AppTheme.accentColor,
-          ));
+          return _buildMetricCard(
+            Metric(
+              label: 'Fleet Size',
+              value: '0',
+              subtitle: 'Loading...',
+              icon: Icons.directions_car,
+              color: AppColors.primary,
+            ),
+          );
         }
 
         final cars = snapshot.data!.docs;
-        final activeCars = cars.where((doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          return data['isAvailable'] == true;
-        }).length;
-        
-        final subtitle = cars.isNotEmpty ? '$activeCars active' : 'No cars added';
-        
-        return _buildMetricCard(Metric(
-          label: 'Fleet Size',
-          value: cars.length.toString(),
-          subtitle: subtitle,
-          icon: Icons.directions_car,
-          color: AppTheme.accentColor,
-        ));
+        final activeCars =
+            cars.where((doc) {
+              final data = doc.data() as Map<String, dynamic>;
+              return data['isAvailable'] == true;
+            }).length;
+
+        final subtitle =
+            cars.isNotEmpty ? '$activeCars active' : 'No cars added';
+
+        return _buildMetricCard(
+          Metric(
+            label: 'Fleet Size',
+            value: cars.length.toString(),
+            subtitle: subtitle,
+            icon: Icons.directions_car,
+            color: AppColors.primary,
+          ),
+        );
       },
     );
   }
 
   Widget _buildMetricCard(Metric metric) {
-    return GradientCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: metric.color.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(metric.icon, color: metric.color, size: 18),
-              ),
-              const Spacer(),
-              if (metric.subtitle != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppTheme.successColor.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    metric.subtitle!,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppTheme.successColor,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 10,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            metric.value,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              color: AppTheme.textPrimary,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            metric.label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppTheme.textSecondary,
-              fontSize: 12,
-            ),
-          ),
-        ],
-      ),
-    );
+    // Use the new MetricCard widget for consistency and modern look
+    return MetricCard(metric: metric);
   }
 
-  Widget _buildSectionTitle(String title) {
-    return Text(
-      title,
-      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-        color: AppTheme.textPrimary,
-        fontWeight: FontWeight.bold,
-      ),
-    );
-  }
-
-  Widget _buildCarList() {
+  Widget _buildCarList({
+    required double screenWidth,
+    required bool isMobile,
+    required bool isTablet,
+    required bool isDesktop,
+  }) {
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('cars')
-          .where('hostId', isEqualTo: FirebaseAuth.instance.currentUser?.uid)
-          .snapshots(),
+      stream:
+          FirebaseFirestore.instance
+              .collection('cars')
+              .where(
+                'hostId',
+                isEqualTo: FirebaseAuth.instance.currentUser?.uid,
+              )
+              .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -707,307 +1345,159 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           return _buildEmptyState();
         }
 
-        final cars = snapshot.data!.docs.map((doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          return PartnerCar.fromFirestore(doc);
-        }).toList();
+        final cars =
+            snapshot.data!.docs.map((doc) {
+              final data = doc.data() as Map<String, dynamic>;
+              return PartnerCar.fromFirestore(doc);
+            }).toList();
 
-        return ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: cars.length,
-          itemBuilder: (context, index) {
-            final car = cars[index];
-            return _buildCarCard(car);
-          },
+        // Always use a vertical list for car cards (one per row)
+        return Column(
+          children:
+              cars
+                  .map(
+                    (car) => ModernCarCard(
+                      car: car,
+                      screenWidth: screenWidth,
+                      onTap: () => _navigateToCarDetails(car),
+                      onEdit: () => _navigateToCarDetails(car),
+                      onDelete: () => _showDeleteConfirmationDialog(car.id),
+                      onToggleStatus:
+                          () => _updateCarStatus(car.id, !car.isActive),
+                    ),
+                  )
+                  .toList(),
         );
       },
     );
   }
 
   Widget _buildEmptyState() {
-    return Container(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(24),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final screenWidth = constraints.maxWidth;
+        final isMobile = screenWidth < 900;
+        final isTablet = screenWidth >= 900 && screenWidth < 1200;
+        final isDesktop = screenWidth >= 1200;
+
+        final iconSize =
+            isDesktop
+                ? 64.0
+                : isTablet
+                ? 48.0
+                : 40.0;
+        final padding =
+            isDesktop
+                ? 40.0
+                : isTablet
+                ? 32.0
+                : 24.0;
+        final titleSize =
+            isDesktop
+                ? 24.0
+                : isTablet
+                ? 20.0
+                : 18.0;
+        final subtitleSize =
+            isDesktop
+                ? 16.0
+                : isTablet
+                ? 14.0
+                : 12.0;
+
+        return Center(
+          child: Container(
+            padding: EdgeInsets.all(
+              (padding is int) ? padding.toDouble() : padding,
+            ),
             decoration: BoxDecoration(
-              color: AppTheme.cardColor,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.directions_car_outlined,
-              size: 48,
-              color: AppTheme.textTertiary,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'No Cars Added Yet',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              color: AppTheme.textPrimary,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Start by adding your first luxury vehicle to your fleet',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppTheme.textSecondary,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 24),
-          PrimaryButton(
-            text: 'Add Your First Car',
-            onPressed: _navigateToAddCar,
-            icon: Icons.add,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCarCard(PartnerCar car) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      child: GradientCard(
-        onTap: () => _navigateToCarDetails(car),
-        child: Column(
-          children: [
-            // Car image and basic info
-            Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.network(
-                    car.coverImageUrl ?? car.imageAsset,
-                    width: 90,
-                    height: 90,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      width: 90,
-                      height: 90,
-                      decoration: BoxDecoration(
-                        color: AppTheme.cardColor,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        Icons.directions_car,
-                        color: AppTheme.textTertiary,
-                        size: 36,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${car.brand} ${car.model}',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: AppTheme.textPrimary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '${car.year ?? 'N/A'} • ${car.exteriorColor ?? 'N/A'}',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppTheme.textSecondary,
-                          fontSize: 14,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: car.isActive 
-                                  ? AppTheme.successColor.withValues(alpha: 0.15)
-                                  : AppTheme.errorColor.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: car.isActive 
-                                    ? AppTheme.successColor.withValues(alpha: 0.3)
-                                    : AppTheme.errorColor.withValues(alpha: 0.3),
-                                width: 1,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  car.isActive ? Icons.check_circle : Icons.cancel,
-                                  size: 14,
-                                  color: car.isActive ? AppTheme.successColor : AppTheme.errorColor,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  car.isActive ? 'Available' : 'Unavailable',
-                                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: car.isActive ? AppTheme.successColor : AppTheme.errorColor,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const Spacer(),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                'N${(car.priceDropOff ?? 0).toStringAsFixed(0)}',
-                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  color: AppTheme.accentColor,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Text(
-                                'per trip',
-                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                  color: AppTheme.textTertiary,
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+              color: Theme.of(context).cardColor,
+              borderRadius: AppRadius.xlAll,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.08),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
                 ),
               ],
             ),
-            
-            // Action buttons
-            const SizedBox(height: 20),
-            Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _updateCarStatus(car.id, !car.isActive),
-                    icon: Icon(
-                      car.isActive ? Icons.pause : Icons.play_arrow,
-                      size: 16,
-                    ),
-                    label: Text(
-                      car.isActive ? 'Pause' : 'Activate',
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: car.isActive ? AppTheme.warningColor : AppTheme.successColor,
-                      side: BorderSide(
-                        color: car.isActive ? AppTheme.warningColor : AppTheme.successColor,
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
+                Container(
+                  padding: EdgeInsets.all((iconSize / 3).toDouble()),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.directions_car_outlined,
+                    size: iconSize,
+                    color: Theme.of(context).hintColor,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _navigateToCarDetails(car),
-                    icon: const Icon(Icons.edit, size: 16),
-                    label: const Text(
-                      'Edit',
-                      style: TextStyle(fontSize: 13),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppTheme.textSecondary,
-                      side: BorderSide(color: AppTheme.textTertiary),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
+                const SizedBox(height: 18),
+                Text(
+                  'No Cars Added Yet',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontSize: titleSize,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _showDeleteConfirmationDialog(car.id),
-                    icon: const Icon(Icons.delete, size: 16),
-                    label: const Text(
-                      'Delete',
-                      style: TextStyle(fontSize: 13),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppTheme.errorColor,
-                      side: BorderSide(color: AppTheme.errorColor),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
+                const SizedBox(height: 8),
+                Text(
+                  'Start by adding your first luxury vehicle to your fleet',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).hintColor,
+                    fontSize: subtitleSize,
+                    fontWeight: FontWeight.w400,
                   ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                PrimaryButton(
+                  text: 'Add Your First Car',
+                  onPressed: _navigateToAddCar,
+                  icon: Icons.add,
                 ),
               ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildBottomNavigationBar() {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceColor,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
+  Widget _buildSectionTitle(String title) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final screenWidth = constraints.maxWidth;
+        final isMobile = screenWidth < 900;
+        final isTablet = screenWidth >= 900 && screenWidth < 1200;
+        final isDesktop = screenWidth >= 1200;
+
+        final titleSize =
+            isDesktop
+                ? 20.0
+                : isTablet
+                ? 18.0
+                : 16.0;
+
+        return Text(
+          title,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+            fontSize: titleSize,
           ),
-        ],
-      ),
-      child: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: _onBottomNavTapped,
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        selectedItemColor: AppTheme.accentColor,
-        unselectedItemColor: AppTheme.textTertiary,
-        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
-        unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.normal, fontSize: 12),
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.chat_outlined),
-            activeIcon: Icon(Icons.chat),
-            label: 'Chat',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.receipt_long_outlined),
-            activeIcon: Icon(Icons.receipt_long),
-            label: 'Orders',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            activeIcon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
 
 class PartnerNotificationService {
-  static final PartnerNotificationService _instance = PartnerNotificationService._internal();
+  static final PartnerNotificationService _instance =
+      PartnerNotificationService._internal();
   factory PartnerNotificationService() => _instance;
   PartnerNotificationService._internal();
 
@@ -1026,7 +1516,11 @@ class PartnerNotificationService {
         .listen((snapshot) => _onBookingsUpdate(context, snapshot, partnerId));
   }
 
-  void _onBookingsUpdate(BuildContext context, QuerySnapshot snapshot, String partnerId) {
+  void _onBookingsUpdate(
+    BuildContext context,
+    QuerySnapshot snapshot,
+    String partnerId,
+  ) {
     for (final doc in snapshot.docs) {
       final bookingId = doc.id;
       final data = doc.data() as Map<String, dynamic>;

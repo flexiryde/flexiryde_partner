@@ -1,23 +1,26 @@
 // ignore_for_file: avoid_print, use_build_context_synchronously, deprecated_member_use, unused_field, unused_element
 
-import 'package:elites_chauffeur_partner/partner_chat_screen.dart';
 import 'home_screen.dart';
-import 'partner_analytics_screen.dart' show PartnerAnalyticsScreen;
 import 'partner_help_center_screen.dart';
 import 'partner_settings_screen.dart';
 import 'signin_screeen.dart';
-import 'package:elites_chauffeur_partner/partner_your_profile_screen.dart';
-import 'package:elites_chauffeur_partner/partner_privacy_policy_screen.dart';
-import 'package:elites_chauffeur_partner/partner_terms_and_conditions_screen.dart';
-import 'package:elites_chauffeur_partner/partner_wallet_screen.dart';
-import 'package:elites_chauffeur_partner/subscription_screen.dart';
-import 'package:elites_chauffeur_partner/verification_badge_screen.dart';
+import 'partner_chat_screen.dart';
+import 'partner_your_profile_screen.dart';
+import 'partner_privacy_policy_screen.dart';
+import 'partner_terms_and_conditions_screen.dart';
+import 'partner_wallet_screen.dart';
+import 'verification_badge_screen.dart';
+import 'driver/driver_management_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'theme/app_theme.dart';
-import 'partner_booking_requests_screen.dart';
+import 'order_screen.dart';
 import 'widgets/partner_bottom_nav_bar.dart';
+import 'services/subscription_service.dart';
+import 'services/verification_service.dart';
+import 'models/subscription.dart';
+import 'dart:async';
 
 // Data Model for a Profile Menu Item
 class ProfileMenuItem {
@@ -46,19 +49,28 @@ class PartnerProfileScreen extends StatefulWidget {
   State<PartnerProfileScreen> createState() => _PartnerProfileScreenState();
 }
 
-class _PartnerProfileScreenState extends State<PartnerProfileScreen> with TickerProviderStateMixin {
-  final int _currentIndex = 3; 
-  final String partnerName = FirebaseAuth.instance.currentUser?.displayName ?? "Partner";
+class _PartnerProfileScreenState extends State<PartnerProfileScreen>
+    with TickerProviderStateMixin {
+  final int _currentIndex = 3;
+  final String partnerName =
+      FirebaseAuth.instance.currentUser?.displayName ?? "Partner";
   final String avatarUrl = FirebaseAuth.instance.currentUser?.photoURL ?? "";
-  
+
   bool _isModalVisible = false;
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
 
-  // Mocked values for demo; replace with real subscription/verification logic
-  bool get isElitePro => true; // TODO: Replace with real check
-  bool get isVerified => true; // TODO: Replace with real check
+  PartnerSubscription? _subscription;
+  String _verificationStatus = 'none';
+  bool _isLoading = false;
+  String? _error;
+  late Stream<PartnerSubscription?> _subscriptionStream;
+  late Stream<String> _verificationStream;
+  late StreamSubscription _subListener;
+  late StreamSubscription _verListener;
+
+  bool get isVerified => _verificationStatus == 'approved';
 
   @override
   void initState() {
@@ -73,22 +85,60 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
     _slideAnimation = Tween<Offset>(
       begin: const Offset(0, 0.3),
       end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _animationController, curve: Curves.easeOut));
-    
+    ).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
+    );
     _animationController.forward();
+
+    _subscriptionStream = SubscriptionService.getSubscriptionStream();
+    _verificationStream = VerificationService.getVerificationStatusStream();
+    _listenToStreams();
+  }
+
+  void _listenToStreams() {
+    _isLoading = true;
+    _error = null;
+    _subListener = _subscriptionStream.listen(
+      (sub) {
+        setState(() {
+          _subscription = sub;
+          _isLoading = false;
+        });
+      },
+      onError: (e) {
+        setState(() {
+          _error = 'Failed to load subscription info';
+          _isLoading = false;
+        });
+      },
+    );
+    _verListener = _verificationStream.listen(
+      (status) {
+        setState(() {
+          _verificationStatus = status;
+        });
+      },
+      onError: (e) {
+        setState(() {
+          _error = 'Failed to load verification status';
+        });
+      },
+    );
   }
 
   @override
   void dispose() {
     _animationController.dispose();
+    _subListener.cancel();
+    _verListener.cancel();
     super.dispose();
   }
 
   void _onBottomNavTapped(int index) {
     if (index == _currentIndex) return;
-    
+
     Widget page;
-    switch(index) {
+    switch (index) {
       case 0:
         page = const HomeScreen();
         break;
@@ -96,12 +146,12 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
         page = const PartnerChatScreen();
         break;
       case 2:
-        page = const PartnerBookingRequestsScreen();
+        page = const OrderScreen();
         break;
       default:
         return;
     }
-    
+
     Navigator.pushAndRemoveUntil(
       context,
       PageRouteBuilder(
@@ -124,12 +174,17 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
       isScrollControlled: true,
       builder: (BuildContext context) {
         return Container(
-          padding: const EdgeInsets.fromLTRB(24.0, 24.0, 24.0, 40.0),
-          decoration: const BoxDecoration(
-            color: AppTheme.surfaceColor,
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            40.0,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.darkSurface,
             borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(24.0),
-              topRight: Radius.circular(24.0),
+              topLeft: Radius.circular(AppSpacing.lg),
+              topRight: Radius.circular(AppSpacing.lg),
             ),
           ),
           child: Column(
@@ -139,79 +194,95 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppTheme.textTertiary,
+                  color: AppColors.darkTextTertiary,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: AppSpacing.lg),
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: AppTheme.errorColor.withOpacity(0.1),
+                  color: AppColors.error.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.logout,
-                  color: AppTheme.errorColor,
-                  size: 32,
+                  color: AppColors.error,
+                  size: AppIconSize.md,
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: AppSpacing.md),
               Text(
                 'Log Out',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.textPrimary,
+                  color: AppColors.darkTextPrimary,
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: AppSpacing.sm),
               Text(
                 'Are you sure you want to log out?',
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: AppTheme.textSecondary,
+                  color: AppColors.darkTextSecondary,
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: AppSpacing.lg),
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.textSecondary,
-                        side: BorderSide(color: AppTheme.textTertiary),
-                        padding: const EdgeInsets.symmetric(vertical: 16.0),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                        foregroundColor: AppColors.darkTextSecondary,
+                        side: BorderSide(color: AppColors.darkTextTertiary),
+                        padding: const EdgeInsets.symmetric(vertical: 48.0 / 3),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.0),
+                        ),
                       ),
                       onPressed: () => Navigator.of(context).pop(),
                       child: const Text('Cancel'),
                     ),
                   ),
-                  const SizedBox(width: 16.0),
+                  SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.errorColor,
-                        foregroundColor: AppTheme.textPrimary,
-                        padding: const EdgeInsets.symmetric(vertical: 16.0),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                        backgroundColor: AppColors.error,
+                        foregroundColor: AppColors.darkTextPrimary,
+                        padding: const EdgeInsets.symmetric(vertical: 48.0 / 3),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.0),
+                        ),
                         elevation: 0,
                       ),
                       onPressed: () async {
                         await FirebaseAuth.instance.signOut();
                         Navigator.pushAndRemoveUntil(
-                          context, 
+                          context,
                           PageRouteBuilder(
-                            pageBuilder: (context, animation, secondaryAnimation) => const SignInScreen(),
-                            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                              return FadeTransition(opacity: animation, child: child);
+                            pageBuilder:
+                                (context, animation, secondaryAnimation) =>
+                                    const SignInScreen(),
+                            transitionsBuilder: (
+                              context,
+                              animation,
+                              secondaryAnimation,
+                              child,
+                            ) {
+                              return FadeTransition(
+                                opacity: animation,
+                                child: child,
+                              );
                             },
-                            transitionDuration: const Duration(milliseconds: 300),
-                          ), 
-                          (route) => false
+                            transitionDuration: const Duration(
+                              milliseconds: 300,
+                            ),
+                          ),
+                          (route) => false,
                         );
                       },
-                       child: const Text('Yes, Log Out'),
+                      child: const Text('Yes, Log Out'),
                     ),
                   ),
                 ],
@@ -236,8 +307,15 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
           Navigator.push(
             context,
             PageRouteBuilder(
-              pageBuilder: (context, animation, secondaryAnimation) => const PartnerYourProfileScreen(),
-              transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              pageBuilder:
+                  (context, animation, secondaryAnimation) =>
+                      const PartnerYourProfileScreen(),
+              transitionsBuilder: (
+                context,
+                animation,
+                secondaryAnimation,
+                child,
+              ) {
                 return SlideTransition(
                   position: Tween<Offset>(
                     begin: const Offset(1, 0),
@@ -259,8 +337,15 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
           Navigator.push(
             context,
             PageRouteBuilder(
-              pageBuilder: (context, animation, secondaryAnimation) => const PartnerWalletScreen(),
-              transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              pageBuilder:
+                  (context, animation, secondaryAnimation) =>
+                      const PartnerWalletScreen(),
+              transitionsBuilder: (
+                context,
+                animation,
+                secondaryAnimation,
+                child,
+              ) {
                 return SlideTransition(
                   position: Tween<Offset>(
                     begin: const Offset(1, 0),
@@ -273,43 +358,25 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
             ),
           );
         },
-        iconColor: AppTheme.successColor,
+        iconColor: AppColors.success,
       ),
-      if (isElitePro)
-        ProfileMenuItem(
-          icon: Icons.verified,
-          title: 'Verification Badge',
-          subtitle: 'Get verified for extra trust',
-          onTap: () {
-            Navigator.push(
-              context,
-              PageRouteBuilder(
-                pageBuilder: (context, animation, secondaryAnimation) => const VerificationBadgeScreen(),
-                transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                  return SlideTransition(
-                    position: Tween<Offset>(
-                      begin: const Offset(1, 0),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: child,
-                  );
-                },
-                transitionDuration: const Duration(milliseconds: 300),
-              ),
-            );
-          },
-          iconColor: Color(0xFFFFD700),
-        ),
       ProfileMenuItem(
-        icon: Icons.star_outline,
-        title: 'ElitePro Subscription',
-        subtitle: 'Upgrade your account',
+        icon: Icons.badge_outlined,
+        title: 'Driver Management',
+        subtitle: 'Manage your fleet drivers and assignments',
         onTap: () {
           Navigator.push(
             context,
             PageRouteBuilder(
-              pageBuilder: (context, animation, secondaryAnimation) => const PartnerSubscriptionScreen(),
-              transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              pageBuilder:
+                  (context, animation, secondaryAnimation) =>
+                      const DriverManagementScreen(),
+              transitionsBuilder: (
+                context,
+                animation,
+                secondaryAnimation,
+                child,
+              ) {
                 return SlideTransition(
                   position: Tween<Offset>(
                     begin: const Offset(1, 0),
@@ -322,7 +389,45 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
             ),
           );
         },
-        iconColor: AppTheme.accentColor,
+        iconColor: AppColors.primary,
+      ),
+      ProfileMenuItem(
+        icon: Icons.verified,
+        title: 'Verification Badge',
+        subtitle:
+            isVerified
+                ? 'You are verified'
+                : (_verificationStatus == 'pending'
+                    ? 'Verification pending'
+                    : (_verificationStatus == 'rejected'
+                        ? 'Verification rejected'
+                        : 'Get verified for extra trust')),
+        onTap: () {
+          Navigator.push(
+            context,
+            PageRouteBuilder(
+              pageBuilder:
+                  (context, animation, secondaryAnimation) =>
+                      const VerificationBadgeScreen(),
+              transitionsBuilder: (
+                context,
+                animation,
+                secondaryAnimation,
+                child,
+              ) {
+                return SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(1, 0),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                );
+              },
+              transitionDuration: const Duration(milliseconds: 300),
+            ),
+          );
+        },
+        iconColor: AppColors.primary,
       ),
       ProfileMenuItem(
         icon: Icons.settings_outlined,
@@ -332,8 +437,15 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
           Navigator.push(
             context,
             PageRouteBuilder(
-              pageBuilder: (context, animation, secondaryAnimation) => const PartnerSettingsScreen(),
-              transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              pageBuilder:
+                  (context, animation, secondaryAnimation) =>
+                      const PartnerSettingsScreen(),
+              transitionsBuilder: (
+                context,
+                animation,
+                secondaryAnimation,
+                child,
+              ) {
                 return SlideTransition(
                   position: Tween<Offset>(
                     begin: const Offset(1, 0),
@@ -355,8 +467,15 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
           Navigator.push(
             context,
             PageRouteBuilder(
-              pageBuilder: (context, animation, secondaryAnimation) => const PartnerHelpCenterScreen(),
-              transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              pageBuilder:
+                  (context, animation, secondaryAnimation) =>
+                      const PartnerHelpCenterScreen(),
+              transitionsBuilder: (
+                context,
+                animation,
+                secondaryAnimation,
+                child,
+              ) {
                 return SlideTransition(
                   position: Tween<Offset>(
                     begin: const Offset(1, 0),
@@ -378,8 +497,15 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
           Navigator.push(
             context,
             PageRouteBuilder(
-              pageBuilder: (context, animation, secondaryAnimation) => const PartnerPrivacyPolicyScreen(),
-              transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              pageBuilder:
+                  (context, animation, secondaryAnimation) =>
+                      const PartnerPrivacyPolicyScreen(),
+              transitionsBuilder: (
+                context,
+                animation,
+                secondaryAnimation,
+                child,
+              ) {
                 return SlideTransition(
                   position: Tween<Offset>(
                     begin: const Offset(1, 0),
@@ -401,8 +527,15 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
           Navigator.push(
             context,
             PageRouteBuilder(
-              pageBuilder: (context, animation, secondaryAnimation) => const PartnerTermsAndConditionsScreen(),
-              transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              pageBuilder:
+                  (context, animation, secondaryAnimation) =>
+                      const PartnerTermsAndConditionsScreen(),
+              transitionsBuilder: (
+                context,
+                animation,
+                secondaryAnimation,
+                child,
+              ) {
                 return SlideTransition(
                   position: Tween<Offset>(
                     begin: const Offset(1, 0),
@@ -415,30 +548,6 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
             ),
           );
         },
-      ),
-      ProfileMenuItem(
-        icon: Icons.analytics_outlined,
-        title: 'Analytics',
-        subtitle: 'View performance insights',
-        onTap: () {
-          Navigator.push(
-            context,
-            PageRouteBuilder(
-              pageBuilder: (context, animation, secondaryAnimation) => const PartnerAnalyticsScreen(),
-              transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                return SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(1, 0),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
-                );
-              },
-              transitionDuration: const Duration(milliseconds: 300),
-            ),
-          );
-        },
-        iconColor: AppTheme.infoColor,
       ),
       ProfileMenuItem(
         icon: Icons.logout,
@@ -446,47 +555,61 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
         subtitle: 'Sign out of your account',
         onTap: _handleLogout,
         isDestructive: true,
-        iconColor: AppTheme.errorColor,
+        iconColor: AppColors.error,
       ),
     ];
 
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
 
     return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
+      backgroundColor: AppColors.darkBackground,
       body: Stack(
         children: [
           CustomScrollView(
             slivers: <Widget>[
               // Profile Header
               SliverAppBar(
-                backgroundColor: AppTheme.backgroundColor,
+                backgroundColor: AppColors.darkBackground,
                 pinned: true,
                 elevation: 0,
                 automaticallyImplyLeading: false,
-                expandedHeight: 280,
+                expandedHeight: 185,
                 flexibleSpace: FlexibleSpaceBar(
-                  background: _buildProfileHeader(),
+                  background: Column(children: [_buildProfileHeader()]),
                 ),
               ),
-              
+
               // Menu Items
               SliverToBoxAdapter(
                 child: SlideTransition(
                   position: _slideAnimation,
                   child: FadeTransition(
                     opacity: _fadeAnimation,
-                  child: Padding(
-                      padding: const EdgeInsets.all(24),
-                    child: Column(
+                    child: Padding(
+                      padding: EdgeInsets.all(AppSpacing.lg),
+                      child: Column(
                         children: [
-                          _buildMenuSection('Account', menuItems.take(3).toList()),
-                          const SizedBox(height: 24),
-                          _buildMenuSection('Preferences', menuItems.skip(3).take(2).toList()),
-                          const SizedBox(height: 24),
-                          _buildMenuSection('Legal', menuItems.skip(5).take(2).toList()),
-                          const SizedBox(height: 24),
-                          _buildMenuSection('Other', menuItems.skip(7).toList()),
+                          _buildMenuSection(
+                            'Account',
+                            menuItems
+                                .take(5)
+                                .toList(), // Increased by 1 to include Driver Management
+                          ),
+                          SizedBox(height: AppSpacing.lg),
+                          _buildMenuSection(
+                            'Preferences',
+                            menuItems
+                                .skip(5)
+                                .take(2)
+                                .toList(), // Adjust skip accordingly
+                          ),
+                          SizedBox(height: AppSpacing.lg),
+                          _buildMenuSection(
+                            'Legal',
+                            menuItems
+                                .skip(7)
+                                .toList(), // Adjust skip accordingly
+                          ),
                         ],
                       ),
                     ),
@@ -494,7 +617,7 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
                 ),
               ),
             ],
-            ),
+          ),
         ],
       ),
       bottomNavigationBar: const PartnerBottomNavBar(currentIndex: 3),
@@ -503,15 +626,13 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
 
   Widget _buildProfileHeader() {
     return Container(
-      decoration: const BoxDecoration(
-        gradient: AppTheme.primaryGradient,
-      ),
+      color: AppColors.darkBackground,
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24),
-      child: Column(
-            mainAxisAlignment: MainAxisAlignment.end,
-        children: [
+          padding: EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
               // Profile Avatar
               FadeTransition(
                 opacity: _fadeAnimation,
@@ -520,42 +641,47 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
                   height: 100,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppTheme.accentColor, width: 3),
+                    border: Border.all(
+                      color: AppColors.darkTextPrimary,
+                      width: 3,
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.accentColor.withOpacity(0.3),
+                        color: Colors.black.withValues(alpha: 0.3),
                         blurRadius: 20,
                         spreadRadius: 5,
                       ),
                     ],
                   ),
                   child: ClipOval(
-                    child: avatarUrl.isNotEmpty
-                        ? Image.network(
-                            avatarUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => Container(
-                              color: AppTheme.cardColor,
+                    child:
+                        avatarUrl.isNotEmpty
+                            ? Image.network(
+                              avatarUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder:
+                                  (context, error, stackTrace) => Container(
+                                    color: AppColors.darkCard,
+                                    child: Icon(
+                                      Icons.person,
+                                      size: AppIconSize.lg,
+                                      color: AppColors.darkTextTertiary,
+                                    ),
+                                  ),
+                            )
+                            : Container(
+                              color: AppColors.darkCard,
                               child: Icon(
                                 Icons.person,
-                                size: 50,
-                                color: AppTheme.textTertiary,
+                                size: AppIconSize.lg,
+                                color: AppColors.darkTextTertiary,
                               ),
                             ),
-                          )
-                        : Container(
-                            color: AppTheme.cardColor,
-                            child: Icon(
-                              Icons.person,
-                              size: 50,
-                              color: AppTheme.textTertiary,
-                            ),
-                          ),
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              
+              SizedBox(height: AppSpacing.md),
+
               // Profile Name
               FadeTransition(
                 opacity: _fadeAnimation,
@@ -564,50 +690,18 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
                   children: [
                     Text(
                       partnerName,
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        color: AppTheme.textPrimary,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.headlineMedium?.copyWith(
+                        color: AppColors.darkTextPrimary,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    if (isElitePro && isVerified) ...[
-                      const SizedBox(width: 8),
-                      Icon(Icons.verified, color: Color(0xFFFFD700), size: 28),
+                    if (isVerified) ...[
+                      SizedBox(width: AppSpacing.xs),
+                      Icon(Icons.verified, color: AppColors.primary, size: 16),
                     ],
                   ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              
-              // Profile Status
-              FadeTransition(
-                opacity: _fadeAnimation,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: AppTheme.successColor.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: AppTheme.successColor,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Active Partner',
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: AppTheme.successColor,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
               ),
             ],
@@ -616,7 +710,7 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
       ),
     );
   }
-  
+
   Widget _buildMenuSection(String title, List<ProfileMenuItem> items) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -624,18 +718,24 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
         Text(
           title,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: AppTheme.textSecondary,
+            color: context.textSecondary,
             fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 12),
         Container(
-        decoration: BoxDecoration(
-            color: AppTheme.surfaceColor,
-            borderRadius: BorderRadius.circular(16),
+          decoration: BoxDecoration(
+            color: context.surfaceColor,
+            border: Border.all(
+              color:
+                  context.isDark
+                      ? AppColors.darkDivider
+                      : AppColors.lightDivider,
+            ),
+            borderRadius: BorderRadius.circular(AppSpacing.md),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 10,
                 offset: const Offset(0, 2),
               ),
@@ -654,44 +754,52 @@ class _PartnerProfileScreenState extends State<PartnerProfileScreen> with Ticker
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
-            color: AppTheme.textTertiary.withOpacity(0.1),
+            color: context.textTertiary.withValues(alpha: 0.1),
             width: 0.5,
           ),
         ),
       ),
       child: ListTile(
         leading: Container(
-          padding: const EdgeInsets.all(8),
+          padding: EdgeInsets.all(AppSpacing.sm),
           decoration: BoxDecoration(
-            color: (item.iconColor ?? AppTheme.textSecondary).withOpacity(0.1),
-            borderRadius: BorderRadius.circular(8),
+            color: (item.iconColor ?? context.textSecondary).withValues(
+              alpha: 0.1,
+            ),
+            borderRadius: BorderRadius.circular(AppSpacing.sm),
+          ),
+          child: Icon(
+            item.icon,
+            color: item.iconColor ?? context.textSecondary,
+            size: AppIconSize.sm,
+          ),
         ),
-        child: Icon(
-          item.icon,
-            color: item.iconColor ?? AppTheme.textSecondary,
-            size: 20,
-        ),
-      ),
-      title: Text(
-        item.title,
+        title: Text(
+          item.title,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: item.isDestructive ? AppTheme.errorColor : AppTheme.textPrimary,
+            color: item.isDestructive ? AppColors.error : context.textPrimary,
             fontWeight: FontWeight.w500,
           ),
         ),
-        subtitle: item.subtitle != null ? Text(
-          item.subtitle!,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: AppTheme.textSecondary,
-          ),
-        ) : null,
+        subtitle:
+            item.subtitle != null
+                ? Text(
+                  item.subtitle!,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: context.textSecondary),
+                )
+                : null,
         trailing: Icon(
           Icons.chevron_right,
-          color: AppTheme.textTertiary,
-          size: 20,
+          color: context.textTertiary,
+          size: AppIconSize.sm,
         ),
         onTap: item.onTap,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
       ),
     );
   }

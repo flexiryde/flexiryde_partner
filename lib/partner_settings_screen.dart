@@ -1,8 +1,8 @@
 // ignore_for_file: use_build_context_synchronously, deprecated_member_use
 
 import 'dart:ui';
-import 'partner_notification_settings_screen.dart';
-import 'package:elites_chauffeur_partner/partner_password_manager_screen.dart';
+
+import 'partner_password_manager_screen.dart';
 import 'signin_screeen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -33,7 +33,8 @@ class PartnerSettingsScreen extends StatefulWidget {
   State<PartnerSettingsScreen> createState() => _PartnerSettingsScreenState();
 }
 
-class _PartnerSettingsScreenState extends State<PartnerSettingsScreen> with TickerProviderStateMixin {
+class _PartnerSettingsScreenState extends State<PartnerSettingsScreen>
+    with TickerProviderStateMixin {
   // State variable to control the blur effect
   bool _isModalVisible = false;
   late AnimationController _animationController;
@@ -50,7 +51,10 @@ class _PartnerSettingsScreenState extends State<PartnerSettingsScreen> with Tick
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
-    _slideAnimation = Tween<Offset>(begin: const Offset(0, 0.15), end: Offset.zero).animate(
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.15),
+      end: Offset.zero,
+    ).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
     );
     _animationController.forward();
@@ -74,7 +78,9 @@ class _PartnerSettingsScreenState extends State<PartnerSettingsScreen> with Tick
           padding: const EdgeInsets.fromLTRB(24.0, 24.0, 24.0, 40.0),
           decoration: BoxDecoration(
             color: AppTheme.surfaceColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24.0)),
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(24.0),
+            ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.2),
@@ -95,11 +101,15 @@ class _PartnerSettingsScreenState extends State<PartnerSettingsScreen> with Tick
                 ),
               ),
               const SizedBox(height: 24.0),
-              Icon(Icons.warning_amber_rounded, size: 48, color: AppTheme.errorColor),
+              Icon(
+                Icons.warning_amber_rounded,
+                size: 48,
+                color: AppTheme.errorColor,
+              ),
               const SizedBox(height: 16.0),
               Text(
                 'Delete Account',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                style: AppTheme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: AppTheme.textPrimary,
                 ),
@@ -107,7 +117,7 @@ class _PartnerSettingsScreenState extends State<PartnerSettingsScreen> with Tick
               const SizedBox(height: 8.0),
               Text(
                 'Are you sure you want to delete your account? This action cannot be undone.',
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                style: AppTheme.textTheme.bodyLarge?.copyWith(
                   color: AppTheme.textSecondary,
                 ),
                 textAlign: TextAlign.center,
@@ -128,31 +138,42 @@ class _PartnerSettingsScreenState extends State<PartnerSettingsScreen> with Tick
                         backgroundColor: AppTheme.errorColor,
                         foregroundColor: AppTheme.primaryColor,
                         padding: const EdgeInsets.symmetric(vertical: 16.0),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.0),
+                        ),
                       ),
                       onPressed: () async {
                         try {
                           // Attempt to delete the user from Firebase Auth
                           await FirebaseAuth.instance.currentUser?.delete();
-                          
+
                           // Navigate to sign-in screen on success
                           if (mounted) {
                             Navigator.pushAndRemoveUntil(
                               context,
-                              MaterialPageRoute(builder: (context) => const SignInScreen()),
+                              MaterialPageRoute(
+                                builder: (context) => const SignInScreen(),
+                              ),
                               (route) => false,
                             );
                           }
                         } on FirebaseAuthException catch (e) {
                           // Handle errors, e.g., user needs to re-authenticate
                           if (mounted) {
-                             Navigator.of(context).pop(); // Close the bottom sheet
-                             ScaffoldMessenger.of(context).showSnackBar(
+                            Navigator.of(
+                              context,
+                            ).pop(); // Close the bottom sheet
+                            ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(e.message ?? 'An error occurred. Please sign in again and retry.'),
+                                content: Text(
+                                  e.message ??
+                                      'An error occurred. Please sign in again and retry.',
+                                ),
                                 backgroundColor: AppTheme.errorColor,
                                 behavior: SnackBarBehavior.floating,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                               ),
                             );
                           }
@@ -175,18 +196,21 @@ class _PartnerSettingsScreenState extends State<PartnerSettingsScreen> with Tick
 
   @override
   Widget build(BuildContext context) {
+    final mediaQuery = MediaQuery.of(context);
+    final size = mediaQuery.size;
+    final isTablet = size.width >= 600;
     final List<SettingsMenuItem> menuItems = [
-      SettingsMenuItem(
-        icon: Icons.notifications_none_outlined,
-        title: 'Notification Settings',
-        subtitle: 'Manage your notification preferences',
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const PartnerNotificationScreen())),
-      ),
       SettingsMenuItem(
         icon: Icons.key_outlined,
         title: 'Password Manager',
         subtitle: 'Change your password and security settings',
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const PartnerPasswordManagerScreen())),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const PartnerPasswordManagerScreen(),
+              ),
+            ),
       ),
       SettingsMenuItem(
         icon: Icons.delete_outline,
@@ -196,7 +220,7 @@ class _PartnerSettingsScreenState extends State<PartnerSettingsScreen> with Tick
         isDestructive: true,
       ),
     ];
-    
+
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
@@ -204,12 +228,15 @@ class _PartnerSettingsScreenState extends State<PartnerSettingsScreen> with Tick
         elevation: 0,
         toolbarHeight: 80.0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: AppTheme.textPrimary),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: AppTheme.textPrimary,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           'Settings',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+          style: AppTheme.textTheme.titleLarge?.copyWith(
             color: AppTheme.textPrimary,
             fontWeight: FontWeight.bold,
           ),
@@ -222,89 +249,115 @@ class _PartnerSettingsScreenState extends State<PartnerSettingsScreen> with Tick
             opacity: _fadeAnimation,
             child: SlideTransition(
               position: _slideAnimation,
-              child: Container(
-                width: double.infinity,
-                height: double.infinity,
-                decoration: BoxDecoration(
-                  color: AppTheme.surfaceColor,
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(24.0),
-                    topRight: Radius.circular(24.0),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.08),
-                      blurRadius: 16,
-                      offset: const Offset(0, 8),
+              child: Center(
+                child: Container(
+                  width: isTablet ? 500 : double.infinity,
+                  decoration: BoxDecoration(
+                    color: AppTheme.surfaceColor,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(24.0),
+                      topRight: Radius.circular(24.0),
                     ),
-                  ],
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Account Settings',
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.textPrimary,
-                        ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.08),
+                        blurRadius: 16,
+                        offset: const Offset(0, 8),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Manage your account preferences and security settings',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppTheme.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 24.0),
-                      ...List.generate(menuItems.length, (index) {
-                        return FadeTransition(
-                          opacity: Tween<double>(begin: 0, end: 1).animate(
-                            CurvedAnimation(
-                              parent: _animationController,
-                              curve: Interval(index / menuItems.length, 1.0, curve: Curves.easeIn),
-                            ),
-                          ),
-                          child: SlideTransition(
-                            position: Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
-                              CurvedAnimation(
-                                parent: _animationController,
-                                curve: Interval(index / menuItems.length, 1.0, curve: Curves.easeOutCubic),
-                              ),
-                            ),
-                            child: _buildMenuListItem(menuItems[index]),
-                          ),
-                        );
-                      }),
                     ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24.0,
+                      vertical: 24.0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Account Settings',
+                          style: AppTheme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Manage your account preferences and security settings',
+                          style: AppTheme.textTheme.bodyMedium?.copyWith(
+                            color: AppTheme.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        // Menu items
+                        Flexible(
+                          child: ListView.separated(
+                            shrinkWrap: true,
+                            physics: const BouncingScrollPhysics(),
+                            itemCount: menuItems.length,
+                            separatorBuilder:
+                                (context, index) => const SizedBox(height: 12),
+                            itemBuilder: (context, index) {
+                              return FadeTransition(
+                                opacity: Tween<double>(
+                                  begin: 0,
+                                  end: 1,
+                                ).animate(
+                                  CurvedAnimation(
+                                    parent: _animationController,
+                                    curve: Interval(
+                                      index / menuItems.length,
+                                      1.0,
+                                      curve: Curves.easeIn,
+                                    ),
+                                  ),
+                                ),
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0, 0.3),
+                                    end: Offset.zero,
+                                  ).animate(
+                                    CurvedAnimation(
+                                      parent: _animationController,
+                                      curve: Interval(
+                                        index / menuItems.length,
+                                        1.0,
+                                        curve: Curves.easeOutCubic,
+                                      ),
+                                    ),
+                                  ),
+                                  child: _buildMenuListItem(menuItems[index]),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-          // ** Conditionally visible blur effect **
           if (_isModalVisible)
             BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 4.0, sigmaY: 4.0),
-              child: Container(
-                color: Colors.black.withOpacity(0.2),
-              ),
+              child: Container(color: Colors.black.withOpacity(0.2)),
             ),
         ],
       ),
     );
   }
-  
+
   Widget _buildMenuListItem(SettingsMenuItem item) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12.0),
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16.0),
+      decoration: AppTheme.cardDecoration.copyWith(
         border: Border.all(
-          color: item.isDestructive ? AppTheme.errorColor.withOpacity(0.3) : AppTheme.textTertiary.withOpacity(0.3),
+          color:
+              item.isDestructive
+                  ? AppTheme.errorColor.withOpacity(0.3)
+                  : AppTheme.textTertiary.withOpacity(0.3),
           width: 1,
         ),
       ),
@@ -314,36 +367,44 @@ class _PartnerSettingsScreenState extends State<PartnerSettingsScreen> with Tick
         leading: Container(
           padding: const EdgeInsets.all(12.0),
           decoration: BoxDecoration(
-            color: item.isDestructive 
-                ? AppTheme.errorColor.withOpacity(0.1)
-                : AppTheme.accentColor.withOpacity(0.1),
+            color:
+                item.isDestructive
+                    ? AppTheme.errorColor.withOpacity(0.1)
+                    : AppTheme.accentColor.withOpacity(0.1),
             borderRadius: BorderRadius.circular(12.0),
           ),
           child: Icon(
             item.icon,
-            color: item.isDestructive ? AppTheme.errorColor : AppTheme.accentColor,
+            color:
+                item.isDestructive ? AppTheme.errorColor : AppTheme.accentColor,
             size: 24,
           ),
         ),
         title: Text(
           item.title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          style: AppTheme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w600,
-            color: item.isDestructive ? AppTheme.errorColor : AppTheme.textPrimary,
+            color:
+                item.isDestructive ? AppTheme.errorColor : AppTheme.textPrimary,
           ),
         ),
-        subtitle: item.subtitle.isNotEmpty ? Text(
-          item.subtitle,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: AppTheme.textSecondary,
-          ),
-        ) : null,
+        subtitle:
+            item.subtitle.isNotEmpty
+                ? Text(
+                  item.subtitle,
+                  style: AppTheme.textTheme.bodySmall?.copyWith(
+                    color: AppTheme.textSecondary,
+                  ),
+                )
+                : null,
         trailing: Icon(
           Icons.arrow_forward_ios_rounded,
           color: AppTheme.textTertiary,
           size: 16,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.0),
+        ),
       ),
     );
   }

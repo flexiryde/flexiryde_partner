@@ -7,10 +7,13 @@ class PartnerTermsAndConditionsScreen extends StatefulWidget {
   const PartnerTermsAndConditionsScreen({super.key});
 
   @override
-  State<PartnerTermsAndConditionsScreen> createState() => _PartnerTermsAndConditionsScreenState();
+  State<PartnerTermsAndConditionsScreen> createState() =>
+      _PartnerTermsAndConditionsScreenState();
 }
 
-class _PartnerTermsAndConditionsScreenState extends State<PartnerTermsAndConditionsScreen> with SingleTickerProviderStateMixin {
+class _PartnerTermsAndConditionsScreenState
+    extends State<PartnerTermsAndConditionsScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
@@ -26,7 +29,10 @@ class _PartnerTermsAndConditionsScreenState extends State<PartnerTermsAndConditi
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
-    _slideAnimation = Tween<Offset>(begin: const Offset(0, 0.10), end: Offset.zero).animate(
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.10),
+      end: Offset.zero,
+    ).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
     );
     _animationController.forward();
@@ -47,7 +53,10 @@ class _PartnerTermsAndConditionsScreenState extends State<PartnerTermsAndConditi
         elevation: 0,
         toolbarHeight: 80.0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: AppTheme.textPrimary),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: AppTheme.textPrimary,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -86,23 +95,28 @@ class _PartnerTermsAndConditionsScreenState extends State<PartnerTermsAndConditi
                   // You can replace this placeholder text with your actual terms.
                   _buildSection(
                     title: '1. Account Registration & Responsibilities',
-                    content: 'By creating an account, you agree to provide accurate and complete information about yourself and your vehicles. You are responsible for maintaining the confidentiality of your account password and for all activities that occur under your account.'
+                    content:
+                        'By creating an account, you agree to provide accurate and complete information about yourself and your vehicles. You are responsible for maintaining the confidentiality of your account password and for all activities that occur under your account.',
                   ),
                   _buildSection(
                     title: '2. Vehicle & Service Standards',
-                    content: 'All vehicles listed on the Elites Chauffeur platform must meet our quality and safety standards. You agree to maintain your vehicles in excellent condition and ensure all chauffeurs are licensed, professional, and adhere to our code of conduct.'
+                    content:
+                        'All vehicles listed on the FlexiRyde platform must meet our quality and safety standards. You agree to maintain your vehicles in excellent condition and ensure all chauffeurs are licensed, professional, and adhere to our code of conduct.',
                   ),
-                   _buildSection(
+                  _buildSection(
                     title: '3. Bookings and Payments',
-                    content: 'You will receive booking requests through the app. All payments from customers will be processed through our designated payment gateway. Payouts of your earnings, minus our service commission, will be made on a regular schedule to your designated withdrawal method.'
+                    content:
+                        'You will receive booking requests through the app. All payments from customers will be processed through our designated payment gateway. Payouts of your earnings, minus our service commission, will be made on a regular schedule to your designated withdrawal method.',
                   ),
-                   _buildSection(
+                  _buildSection(
                     title: '4. Commission & Fees',
-                    content: 'Elites Chauffeur charges a commission fee on the total value of each completed booking. This fee covers platform use, marketing, and payment processing. The current commission rate will be displayed in your partner dashboard.'
+                    content:
+                        'FlexiRyde charges a commission fee on the total value of each completed booking. This fee covers platform use, marketing, and payment processing. The current commission rate will be displayed in your partner dashboard.',
                   ),
-                   _buildSection(
+                  _buildSection(
                     title: '5. Limitation of Liability',
-                    content: 'Elites Chauffeur is a platform connecting partners with customers. We are not liable for any incidents, damages, or disputes that occur during a booking. Partners are responsible for their own insurance and for ensuring a safe and reliable service.'
+                    content:
+                        'FlexiRyde is a platform connecting partners with customers. We are not liable for any incidents, damages, or disputes that occur during a booking. Partners are responsible for their own insurance and for ensuring a safe and reliable service.',
                   ),
                 ],
               ),

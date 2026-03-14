@@ -1,8 +1,8 @@
-name: elites_chauffeur_partner
-description: "A new Flutter project."
+name: flexiryde_partner
+description: "FlexiRyde - Partner App - A comprehensive partner management application for the FlexiRyde platform."
 # Prevent accidental publishing to pub.dev.
 publish_to: 'none'
-version: 0.1.0
+version: 0.6.1+7
 
 environment:
   sdk: '^3.7.0'  # <-- ADD OR MODIFY THIS LINE
@@ -11,27 +11,46 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  firebase_core: ^3.1.1 # You added this before
+  firebase_core: ^3.1.1 # Use latest stable 3.x
   firebase_auth: ^5.1.1 # <-- ADD THIS LINE
-  cloud_firestore: ^5.0.2
+  cloud_firestore: ^5.0.2 # Use latest stable 5.x
+  cloud_functions: ^5.1.0
   firebase_storage: ^12.1.0
   firebase_messaging: ^15.0.1 # <-- ADD THIS LINE
   font_awesome_flutter: ^10.7.0 # Or the latest version
-  intl: ^0.19.0 # <-- ADD THIS LINE
-  http: ^1.1.0 # <-- ADD THIS LINE for Paystack API calls
+  intl: ^0.17.0 # <-- ADD THIS LINE
+  url_launcher: ^6.3.0
 
-  image_picker: ^1.1.2 # <-- ADD THIS LINE
-  path: ^1.9.0 # <-- ADD THIS LINE
+  image_picker: ^1.1.2 # Already latest, keep
+  path: ^1.9.0 # Already present
+  path_provider: ^2.1.2 # Ensure present and at latest
+  # Removed platform-specific plugins for desktop support (not needed and not available)
+  # image_picker_linux: any
+  # image_picker_windows: any
+  # path_provider_linux: any
+  # path_provider_windows: any
 
   cupertino_icons: ^1.0.6 # Ensure you have the latest version or the one you need
   google_fonts: ^6.2.1 # Ensure you have the latest version or the one you need
   fl_chart: ^1.0.0
   overlay_support: 2.1.0
   webview_flutter: ^4.7.0
-  webview_flutter_android: ^3.10.0
+  http: ^1.1.0
+  google_maps_flutter: ^2.5.0
+  webview_flutter_android: 4.7.0
   webview_flutter_wkwebview: ^3.10.0
+  provider: ^6.1.5
+  lottie: ^3.3.1
+  uuid: ^4.5.1
+  flutter_screenutil: ^5.9.3
+  responsive_builder: ^0.7.1
+  country_state_city_picker: ^1.2.8
   # flutter_local_notifications: ^12.0.4  # Removed to use only FCM
   # ... your other dependencies like cupertino_icons, etc.
+  flutter_paystack_plus:
+    git:
+      url: https://github.com/Princewil/flutter_paystack_plus.git
+  geolocator: ^10.1.0
 
 dev_dependencies:
   flutter_test:
@@ -46,7 +65,7 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/splash/logo_placeholder.png"
+  image_path: "assets/images/logo/1.png"
 # 1. This is the main configuration for the Flutter project, including the
 # 3. This is the configuration for the package, specifying the image to use
 # for the launcher icon on both Android and iOS platforms.
@@ -86,8 +105,6 @@ flutter:
     - assets/images/brand/lexus_logo_placeholder.png
     - assets/images/brand/porsche_logo_placeholder.png
     - assets/images/brand/jaguar_logo_placeholder.png
-    - assets/images/brand/dodge_logo_placeholder.png
-    - assets/images/brand/tesla_logo_placeholder.png
     - assets/images/brand/bugatti_logo_placeholder.png
     - assets/images/brand/rolls_royce_logo_placeholder.png
     - assets/images/brand/lamborghini_logo_placeholder.png

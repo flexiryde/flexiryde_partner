@@ -1,10 +1,12 @@
 // ignore_for_file: deprecated_member_use, use_super_parameters
 
-import 'package:elites_chauffeur_partner/edit_car_screen.dart';
-import 'package:elites_chauffeur_partner/models/partner_car.dart';
-import 'package:elites_chauffeur_partner/theme/app_theme.dart';
+import 'models/partner_car.dart';
+import 'theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'edit_car_screen.dart';
+import 'promotion/promotion_pack_screen.dart';
+import 'promotion/services/promotion_insights_service.dart';
 
 // --- Data Models (can be moved to a shared file) ---
 class Review {
@@ -37,7 +39,8 @@ class Review {
 // --- Partner Car Details Screen Widget ---
 class PartnerCarDetailsScreen extends StatefulWidget {
   final PartnerCar car;
-  const PartnerCarDetailsScreen({Key? key, required this.car}) : super(key: key);
+  const PartnerCarDetailsScreen({Key? key, required this.car})
+    : super(key: key);
 
   @override
   State<PartnerCarDetailsScreen> createState() =>
@@ -52,6 +55,16 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    // Increment analytics view for promoted cars
+    final car = widget.car;
+    // No city/state fields on PartnerCar; use brand as a fallback traffic source
+    final trafficSource = car.brand.isNotEmpty ? car.brand : null;
+    if (trafficSource != null) {
+      PromotionInsightsService.incrementView(car.id, state: trafficSource);
+    } else {
+      PromotionInsightsService.incrementView(car.id);
+    }
+    // TODO: If location is added to PartnerCar, use it for traffic source
   }
 
   @override
@@ -63,15 +76,16 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: _buildAppBar(context, theme),
       body: FutureBuilder<DocumentSnapshot>(
-        future: FirebaseFirestore.instance
-            .collection('cars')
-            .doc(widget.car.id)
-            .get(),
+        future:
+            FirebaseFirestore.instance
+                .collection('cars')
+                .doc(widget.car.id)
+                .get(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(
@@ -123,12 +137,17 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
           }
 
           final carData = snapshot.data!.data() as Map<String, dynamic>;
+          final patchedCarData = {
+            ...carData,
+            'id': carData['id'] ?? snapshot.data!.id,
+          };
 
-          return Column(
-            children: [
-              _buildImageHeader(context, theme, carData),
-              Expanded(
-                child: Container(
+          return SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildImageHeader(context, theme, patchedCarData),
+                Container(
                   decoration: BoxDecoration(
                     color: AppTheme.surfaceColor,
                     borderRadius: const BorderRadius.only(
@@ -137,7 +156,7 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
+                        color: Colors.black.withValues(alpha: 0.1),
                         blurRadius: 10,
                         offset: const Offset(0, -5),
                       ),
@@ -145,13 +164,20 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
                   ),
                   child: Column(
                     children: [
-                      _buildCarTitleSection(theme, carData),
-                      _buildAboutAndReviewsSection(theme, carData),
+                      _buildCarTitleSection(theme, patchedCarData),
+                      SizedBox(height: 8),
+                      SizedBox(
+                        height: 600, // Give enough height for TabBarView
+                        child: _buildAboutAndReviewsSection(
+                          theme,
+                          patchedCarData,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       ),
@@ -169,7 +195,7 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -200,18 +226,14 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: AppTheme.accentColor.withOpacity(0.3),
+                color: AppTheme.accentColor.withValues(alpha: 0.3),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
             ],
           ),
           child: IconButton(
-            icon: Icon(
-              Icons.edit,
-              color: AppTheme.primaryColor,
-              size: 20,
-            ),
+            icon: Icon(Icons.edit, color: AppTheme.primaryColor, size: 20),
             onPressed: () {
               Navigator.push(
                 context,
@@ -227,120 +249,235 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
   }
 
   Widget _buildImageHeader(
-      BuildContext context, ThemeData theme, Map<String, dynamic> carData) {
-    return Container(
-      height: 280,
-      padding: const EdgeInsets.all(16.0),
-      child: Stack(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24.0),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
-                  blurRadius: 20,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(24.0),
-              child: Image.network(
-                carData['coverImageUrl'] ?? widget.car.imageAsset,
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: double.infinity,
-                errorBuilder: (c, e, s) => Container(
-                  color: AppTheme.surfaceColor,
-                  child: Column(
+    BuildContext context,
+    ThemeData theme,
+    Map<String, dynamic> patchedCarData,
+  ) {
+    final List<dynamic>? images = patchedCarData['imageUrls'] as List<dynamic>?;
+    final List<String> imageUrls = images?.whereType<String>().toList() ?? [];
+    final hasImages = imageUrls.isNotEmpty;
+    final PageController pageController = PageController();
+    int currentPage = 0;
+
+    return StatefulBuilder(
+      builder: (context, setState) {
+        return Container(
+          height: 400,
+          padding: const EdgeInsets.all(16.0),
+          child: Stack(
+            children: [
+              // Image gallery or placeholder
+              ClipRRect(
+                borderRadius: BorderRadius.circular(24.0),
+                child:
+                    hasImages
+                        ? PageView.builder(
+                          controller: pageController,
+                          itemCount: imageUrls.length,
+                          onPageChanged:
+                              (index) => setState(() => currentPage = index),
+                          itemBuilder: (context, index) {
+                            return Image.network(
+                              imageUrls[index],
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              height: double.infinity,
+                              errorBuilder:
+                                  (c, e, s) => Container(
+                                    color: AppTheme.surfaceColor,
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.directions_car,
+                                          size: 64,
+                                          color: AppTheme.textSecondary,
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          'Image not available',
+                                          style: theme.textTheme.bodyMedium
+                                              ?.copyWith(
+                                                color: AppTheme.textSecondary,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                            );
+                          },
+                        )
+                        : Container(
+                          color: AppTheme.surfaceColor,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.directions_car,
+                                size: 64,
+                                color: AppTheme.textSecondary,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'No images available',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: AppTheme.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+              ),
+              // Page indicator (dots)
+              if (hasImages)
+                Positioned(
+                  bottom: 16,
+                  left: 0,
+                  right: 0,
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.directions_car,
-                        size: 64,
-                        color: AppTheme.textSecondary,
+                    children: List.generate(
+                      imageUrls.length,
+                      (index) => AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        width: currentPage == index ? 16 : 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color:
+                              currentPage == index
+                                  ? AppTheme.accentColor
+                                  : AppTheme.textTertiary.withOpacity(0.5),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
-                      const SizedBox(height: 8),
+                    ),
+                  ),
+                ),
+              // Rating badge
+              Positioned(
+                top: 16,
+                left: 16,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.7),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: Colors.amber.withValues(alpha: 0.3),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.star, color: Colors.amber, size: 18),
+                      const SizedBox(width: 6),
                       Text(
-                        'Image not available',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppTheme.textSecondary,
+                        (patchedCarData['rating'] ?? 0.0).toStringAsFixed(1),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-            ),
-          ),
-          // Rating badge
-          Positioned(
-            top: 16,
-            left: 16,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.7),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: Colors.amber.withOpacity(0.3),
-                  width: 1,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.star,
-                    color: Colors.amber,
-                    size: 18,
+              // Price badge
+              Positioned(
+                top: 16,
+                right: 16,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    (carData['rating'] ?? 0.0).toStringAsFixed(1),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        AppTheme.accentColor,
+                        AppTheme.accentColor.withValues(alpha: 0.8),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.accentColor.withValues(alpha: 0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    'N${patchedCarData['priceFullDay']?.toStringAsFixed(0) ?? '0'}/day',
                     style: theme.textTheme.titleMedium?.copyWith(
-                      color: Colors.white,
+                      color: AppTheme.primaryColor,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-          // Price badge
-          Positioned(
-            top: 16,
-            right: 16,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppTheme.accentColor,
-                    AppTheme.accentColor.withOpacity(0.8),
-                  ],
                 ),
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.accentColor.withOpacity(0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+              ),
+              // Promote Car Button
+              Positioned(
+                bottom: 16,
+                right: 16,
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder:
+                            (context) =>
+                                PromotionPackScreen(carData: patchedCarData),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.accentColor,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppTheme.accentColor.withOpacity(0.4),
+                          blurRadius: 16,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.campaign,
+                          color: AppTheme.primaryColor,
+                          size: 22,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Promote Car',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: AppTheme.primaryColor,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
-              child: Text(
-                'N${carData['priceFullDay']?.toStringAsFixed(0) ?? '0'}/day',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: AppTheme.primaryColor,
-                  fontWeight: FontWeight.bold,
                 ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -353,7 +490,7 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -380,26 +517,54 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
           const SizedBox(height: 12),
           Row(
             children: [
-              Icon(
-                Icons.location_on,
-                size: 16,
-                color: AppTheme.textSecondary,
-              ),
+              Icon(Icons.location_on, size: 16, color: AppTheme.textSecondary),
               const SizedBox(width: 4),
               Text(
-                'Available for booking',
+                (carData['state'] != null &&
+                        carData['country'] != null &&
+                        carData['state'] != '' &&
+                        carData['country'] != '')
+                    ? '${carData['state']}, ${carData['country']}'
+                    : 'Location not set',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: AppTheme.textSecondary,
                 ),
               ),
+              if (carData['pickupAddress'] != null &&
+                  carData['pickupAddress'] != '') ...[
+                const SizedBox(height: 8),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.home_outlined,
+                      size: 16,
+                      color: AppTheme.textSecondary,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        carData['pickupAddress'],
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppTheme.textSecondary,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
-                  color: AppTheme.successColor.withOpacity(0.1),
+                  color: AppTheme.successColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppTheme.successColor.withOpacity(0.3),
+                    color: AppTheme.successColor.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Text(
@@ -418,52 +583,46 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
   }
 
   Widget _buildAboutAndReviewsSection(
-      ThemeData theme, Map<String, dynamic> carData) {
-    return Expanded(
-      child: Column(
-        children: [
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: AppTheme.cardColor,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: TabBar(
-              controller: _tabController,
-              labelColor: AppTheme.accentColor,
-              unselectedLabelColor: AppTheme.textSecondary,
-              indicatorColor: AppTheme.accentColor,
-              indicatorSize: TabBarIndicatorSize.tab,
-              indicatorWeight: 3,
-              labelStyle: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
+    ThemeData theme,
+    Map<String, dynamic> carData,
+  ) {
+    return Column(
+      children: [
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: AppTheme.cardColor,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
               ),
-              unselectedLabelStyle: theme.textTheme.titleMedium,
-              tabs: const [
-                Tab(text: 'About'),
-                Tab(text: 'Reviews'),
-              ],
-            ),
+            ],
           ),
-          const SizedBox(height: 16),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _buildAboutTab(theme, carData),
-                _buildReviewsTab(theme),
-              ],
+          child: TabBar(
+            controller: _tabController,
+            labelColor: AppTheme.accentColor,
+            unselectedLabelColor: AppTheme.textSecondary,
+            indicatorColor: AppTheme.accentColor,
+            indicatorSize: TabBarIndicatorSize.tab,
+            indicatorWeight: 3,
+            labelStyle: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
             ),
+            unselectedLabelStyle: theme.textTheme.titleMedium,
+            tabs: const [Tab(text: 'About'), Tab(text: 'Reviews')],
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 16),
+        Expanded(
+          child: TabBarView(
+            controller: _tabController,
+            children: [_buildAboutTab(theme, carData), _buildReviewsTab(theme)],
+          ),
+        ),
+      ],
     );
   }
 
@@ -472,7 +631,7 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
     Map<String, dynamic> details = carData['details'] ?? {};
     Map<String, dynamic> benefits = carData['benefits'] ?? {};
     Map<String, dynamic> extraServices = carData['extraServices'] ?? {};
-    
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
       child: Column(
@@ -487,7 +646,7 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
+                  color: Colors.black.withValues(alpha: 0.05),
                   blurRadius: 10,
                   offset: const Offset(0, 2),
                 ),
@@ -525,48 +684,123 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
             ),
           ),
           const SizedBox(height: 20),
-          
+
           // Car Details Card
-          _buildInfoCard(
-            theme,
-            'CAR DETAILS',
-            Icons.directions_car,
-            [
-              _buildDetailRow(theme, 'Fuel', details['fuel'] ?? 'N/A'),
-              _buildDetailRow(theme, 'Seats', details['seats']?.toString() ?? 'N/A'),
-              _buildDetailRow(theme, 'Interior color', carData['interiorColor'] ?? 'N/A'),
-              _buildDetailRow(theme, 'Exterior color', carData['exteriorColor'] ?? 'N/A'),
-              _buildDetailRow(theme, 'Year', carData['year']?.toString() ?? 'N/A'),
-            ],
-          ),
+          _buildInfoCard(theme, 'CAR DETAILS', Icons.directions_car, [
+            _buildDetailRow(
+              theme,
+              'Vehicle Type',
+              carData['vehicleType'] ?? 'N/A',
+            ),
+            _buildDetailRow(
+              theme,
+              'Transmission',
+              carData['transmission'] ?? 'N/A',
+            ),
+            _buildDetailRow(theme, 'Fuel', details['fuel'] ?? 'N/A'),
+            _buildDetailRow(
+              theme,
+              'Seats',
+              details['seats']?.toString() ?? 'N/A',
+            ),
+            _buildDetailRow(
+              theme,
+              'Luggage',
+              carData['luggageCapacity'] ?? 'N/A',
+            ),
+            _buildDetailRow(
+              theme,
+              'Interior color',
+              carData['interiorColor'] ?? 'N/A',
+            ),
+            _buildDetailRow(
+              theme,
+              'Exterior color',
+              carData['exteriorColor'] ?? 'N/A',
+            ),
+            _buildDetailRow(
+              theme,
+              'Year',
+              carData['year']?.toString() ?? 'N/A',
+            ),
+            _buildDetailRow(
+              theme,
+              'Mileage',
+              carData['mileage'] != null ? '${carData['mileage']} km' : 'N/A',
+            ),
+            _buildDetailRow(
+              theme,
+              'License Plate',
+              carData['licensePlate'] ?? 'N/A',
+            ),
+            _buildDetailRow(
+              theme,
+              'Driver Option',
+              carData['driverOption'] ?? 'N/A',
+            ),
+            if (carData['selfDriveCautionFee'] != null &&
+                carData['selfDriveCautionFee'] > 0)
+              _buildDetailRow(
+                theme,
+                'Caution Fee',
+                '₦${carData['selfDriveCautionFee'].toStringAsFixed(0)}',
+              ),
+          ]),
           const SizedBox(height: 20),
-          
+
           // Benefits Card
-          _buildInfoCard(
-            theme,
-            'BENEFITS',
-            Icons.star,
-            [
-              _buildBenefitRow(theme, 'Free WI-FI', benefits['wifi'] == true),
-              _buildBenefitRow(theme, 'Refreshment', benefits['refreshments'] == true),
-              _buildBenefitRow(theme, 'Bluetooth connectivity', benefits['bluetooth'] == true),
-              _buildBenefitRow(theme, 'Air conditioning', benefits['ac'] == true),
-            ],
-          ),
+          _buildInfoCard(theme, 'BENEFITS', Icons.star, [
+            _buildBenefitRow(theme, 'Free WI-FI', benefits['wifi'] == true),
+            _buildBenefitRow(
+              theme,
+              'Refreshment',
+              benefits['refreshments'] == true,
+            ),
+            _buildBenefitRow(
+              theme,
+              'Bluetooth connectivity',
+              benefits['bluetooth'] == true,
+            ),
+            _buildBenefitRow(theme, 'Air conditioning', benefits['ac'] == true),
+            _buildBenefitRow(
+              theme,
+              'USB Charging',
+              benefits['usbCharging'] == true,
+            ),
+            _buildBenefitRow(
+              theme,
+              'GPS / Navigation',
+              benefits['gpsNavigation'] == true,
+            ),
+            _buildBenefitRow(
+              theme,
+              'Child Seat',
+              benefits['childSeat'] == true,
+            ),
+          ]),
           const SizedBox(height: 20),
-          
+
           // Extra Services Card
-          _buildInfoCard(
-            theme,
-            'EXTRA SERVICES',
-            Icons.add_circle,
-            [
-              _buildExtraServiceRow(theme, 'Security Escort', extraServices['security']),
-              _buildExtraServiceRow(theme, 'Body Guards', extraServices['bodyguards']),
-            ],
-          ),
+          _buildInfoCard(theme, 'EXTRA SERVICES', Icons.add_circle, [
+            _buildExtraServiceRow(
+              theme,
+              'Security Escort',
+              extraServices['security'],
+            ),
+            _buildExtraServiceRow(
+              theme,
+              'Body Guards',
+              extraServices['bodyguards'],
+            ),
+            _buildExtraServiceRow(
+              theme,
+              'Insurance Coverage',
+              extraServices['insurance'],
+              isInsurance: true,
+            ),
+          ]),
           const SizedBox(height: 20),
-          
+
           // Host Details Card
           _buildHostDetail(theme, carData),
           const SizedBox(height: 24),
@@ -575,7 +809,12 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
     );
   }
 
-  Widget _buildInfoCard(ThemeData theme, String title, IconData icon, List<Widget> children) {
+  Widget _buildInfoCard(
+    ThemeData theme,
+    String title,
+    IconData icon,
+    List<Widget> children,
+  ) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -584,7 +823,7 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -595,11 +834,7 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
         children: [
           Row(
             children: [
-              Icon(
-                icon,
-                color: AppTheme.primaryColor,
-                size: 20,
-              ),
+              Icon(icon, color: AppTheme.primaryColor, size: 20),
               const SizedBox(width: 8),
               Text(
                 title,
@@ -657,20 +892,23 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
-              color: isAvailable 
-                ? AppTheme.successColor.withOpacity(0.1)
-                : AppTheme.errorColor.withOpacity(0.1),
+              color:
+                  isAvailable
+                      ? AppTheme.successColor.withValues(alpha: 0.1)
+                      : AppTheme.errorColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isAvailable 
-                  ? AppTheme.successColor.withOpacity(0.3)
-                  : AppTheme.errorColor.withOpacity(0.3),
+                color:
+                    isAvailable
+                        ? AppTheme.successColor.withValues(alpha: 0.3)
+                        : AppTheme.errorColor.withValues(alpha: 0.3),
               ),
             ),
             child: Text(
               isAvailable ? 'Yes' : 'No',
               style: theme.textTheme.labelSmall?.copyWith(
-                color: isAvailable ? AppTheme.successColor : AppTheme.errorColor,
+                color:
+                    isAvailable ? AppTheme.successColor : AppTheme.errorColor,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -680,15 +918,56 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
     );
   }
 
-  Widget _buildExtraServiceRow(ThemeData theme, String title, dynamic serviceData) {
+  Widget _buildExtraServiceRow(
+    ThemeData theme,
+    String title,
+    dynamic serviceData, {
+    bool isInsurance = false,
+  }) {
     if (serviceData == null) return const SizedBox.shrink();
-    
-    Map<String, dynamic> service = serviceData is Map ? Map<String, dynamic>.from(serviceData) : {};
+
+    Map<String, dynamic> service =
+        serviceData is Map ? Map<String, dynamic>.from(serviceData) : {};
     bool isOffered = service['offered'] ?? false;
-    double? price = service['price']?.toDouble();
-    
     if (!isOffered) return const SizedBox.shrink();
-    
+
+    if (isInsurance) {
+      String type = service['type'] ?? '-';
+      double? premium = service['premium']?.toDouble();
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              '$title (${type.isNotEmpty ? type : '-'})',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppTheme.textSecondary,
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppTheme.accentColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppTheme.accentColor.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Text(
+                premium != null ? '₦${premium.toStringAsFixed(0)}' : 'N/A',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppTheme.accentColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    double? price = service['price']?.toDouble();
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
@@ -703,14 +982,14 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
-              color: AppTheme.accentColor.withOpacity(0.1),
+              color: AppTheme.accentColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: AppTheme.accentColor.withOpacity(0.3),
+                color: AppTheme.accentColor.withValues(alpha: 0.3),
               ),
             ),
             child: Text(
-              price != null ? 'N${price.toStringAsFixed(0)}' : 'N/A',
+              price != null ? '₦${price.toStringAsFixed(0)}' : 'N/A',
               style: theme.textTheme.labelSmall?.copyWith(
                 color: AppTheme.accentColor,
                 fontWeight: FontWeight.bold,
@@ -726,16 +1005,21 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
     final String? partnerId = carData['hostId'];
 
     if (partnerId == null) {
-      return _buildHostDetailCard(theme,
-          avatarUrl: null,
-          name: 'Partner',
-          location: 'No Location',
-          rating: '0.0');
+      return _buildHostDetailCard(
+        theme,
+        avatarUrl: null,
+        name: 'Partner',
+        location: 'No Location',
+        rating: '0.0',
+      );
     }
 
     return FutureBuilder<DocumentSnapshot>(
       future:
-          FirebaseFirestore.instance.collection('partners').doc(partnerId).get(),
+          FirebaseFirestore.instance
+              .collection('partners')
+              .doc(partnerId)
+              .get(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Container(
@@ -744,53 +1028,63 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
               color: AppTheme.cardColor,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Center(
-              child: CircularProgressIndicator(),
-            ),
+            child: const Center(child: CircularProgressIndicator()),
           );
         }
         if (!snapshot.hasData || !snapshot.data!.exists) {
-          return _buildHostDetailCard(theme,
-              avatarUrl: null,
-              name: 'Partner',
-              location: 'Location not found',
-              rating: '0.0');
+          return _buildHostDetailCard(
+            theme,
+            avatarUrl: null,
+            name: 'Partner',
+            location: 'Location not found',
+            rating: '0.0',
+          );
         }
 
         final partnerData = snapshot.data!.data() as Map<String, dynamic>;
 
         // Determine the display name based on account type
         String displayName;
-        if (partnerData['accountType'] == 'company' && partnerData['companyName']?.isNotEmpty == true) {
+        if (partnerData['accountType'] == 'company' &&
+            partnerData['companyName']?.isNotEmpty == true) {
           displayName = partnerData['companyName'];
         } else {
           String firstName = partnerData['firstName'] ?? '';
           String lastName = partnerData['lastName'] ?? '';
-          displayName = [firstName, lastName].where((s) => s.isNotEmpty).join(' ');
+          displayName = [
+            firstName,
+            lastName,
+          ].where((s) => s.isNotEmpty).join(' ');
           if (displayName.isEmpty) displayName = 'Partner';
         }
 
         final city = partnerData['city'] ?? '';
         final state = partnerData['state'] ?? '';
-        final hostLocation =
-            [city, state].where((s) => s.isNotEmpty).join(', ');
+        final hostLocation = [
+          city,
+          state,
+        ].where((s) => s.isNotEmpty).join(', ');
         final hostRating = (partnerData['rating'] ?? 0.0).toStringAsFixed(1);
         final hostAvatarUrl = partnerData['avatarUrl'];
 
-        return _buildHostDetailCard(theme,
-            avatarUrl: hostAvatarUrl,
-            name: displayName,
-            location: hostLocation.isNotEmpty ? hostLocation : 'No Location',
-            rating: hostRating);
+        return _buildHostDetailCard(
+          theme,
+          avatarUrl: hostAvatarUrl,
+          name: displayName,
+          location: hostLocation.isNotEmpty ? hostLocation : 'No Location',
+          rating: hostRating,
+        );
       },
     );
   }
 
-  Widget _buildHostDetailCard(ThemeData theme,
-      {required String? avatarUrl,
-      required String name,
-      required String location,
-      required String rating}) {
+  Widget _buildHostDetailCard(
+    ThemeData theme, {
+    required String? avatarUrl,
+    required String name,
+    required String location,
+    required String rating,
+  }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -799,7 +1093,7 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -810,11 +1104,7 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
         children: [
           Row(
             children: [
-              Icon(
-                Icons.person,
-                color: AppTheme.accentColor,
-                size: 20,
-              ),
+              Icon(Icons.person, color: AppTheme.accentColor, size: 20),
               const SizedBox(width: 8),
               Text(
                 'HOST DETAILS',
@@ -833,21 +1123,23 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: AppTheme.accentColor.withOpacity(0.3),
+                    color: AppTheme.accentColor.withValues(alpha: 0.3),
                     width: 2,
                   ),
                 ),
                 child: CircleAvatar(
                   radius: 32,
                   backgroundColor: AppTheme.surfaceColor,
-                  backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
-                  child: avatarUrl == null
-                      ? Icon(
-                          Icons.person,
-                          color: AppTheme.textSecondary,
-                          size: 32,
-                        )
-                      : null,
+                  backgroundImage:
+                      avatarUrl != null ? NetworkImage(avatarUrl) : null,
+                  child:
+                      avatarUrl == null
+                          ? Icon(
+                            Icons.person,
+                            color: AppTheme.textSecondary,
+                            size: 32,
+                          )
+                          : null,
                 ),
               ),
               const SizedBox(width: 16),
@@ -883,22 +1175,21 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
-                  color: Colors.amber.withOpacity(0.1),
+                  color: Colors.amber.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: Colors.amber.withOpacity(0.3),
+                    color: Colors.amber.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.star,
-                      color: Colors.amber,
-                      size: 16,
-                    ),
+                    Icon(Icons.star, color: Colors.amber, size: 16),
                     const SizedBox(width: 4),
                     Text(
                       rating,
@@ -919,71 +1210,76 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
 
   Widget _buildReviewsTab(ThemeData theme) {
     return StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection('cars')
-            .doc(widget.car.id)
-            .collection('reviews')
-            .orderBy('timestamp', descending: true)
-            .snapshots(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircularProgressIndicator(
-                    color: AppTheme.accentColor,
-                    strokeWidth: 3,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Loading reviews...',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }
-          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.rate_review,
-                    size: 64,
+      stream:
+          FirebaseFirestore.instance
+              .collection('cars')
+              .doc(widget.car.id)
+              .collection('reviews')
+              .orderBy('timestamp', descending: true)
+              .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                CircularProgressIndicator(
+                  color: AppTheme.accentColor,
+                  strokeWidth: 3,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Loading reviews...',
+                  style: theme.textTheme.bodyMedium?.copyWith(
                     color: AppTheme.textSecondary,
                   ),
-                  const SizedBox(height: 16),
-                  Text(
-                    "No reviews yet",
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    "Be the first to review this car",
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }
-          final reviews = snapshot.data!.docs.map((doc) => Review.fromFirestore(doc)).toList();
-          return ListView.separated(
-            padding: const EdgeInsets.all(16.0),
-            itemCount: reviews.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 16),
-            itemBuilder: (context, index) {
-              return _buildReviewCard(reviews[index], theme);
-            },
+                ),
+              ],
+            ),
           );
-        });
+        }
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.rate_review,
+                  size: 64,
+                  color: AppTheme.textSecondary,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  "No reviews yet",
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  "Be the first to review this car",
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+        final reviews =
+            snapshot.data!.docs
+                .map((doc) => Review.fromFirestore(doc))
+                .toList();
+        return ListView.separated(
+          padding: const EdgeInsets.all(16.0),
+          itemCount: reviews.length,
+          separatorBuilder: (context, index) => const SizedBox(height: 16),
+          itemBuilder: (context, index) {
+            return _buildReviewCard(reviews[index], theme);
+          },
+        );
+      },
+    );
   }
 
   Widget _buildReviewCard(Review review, ThemeData theme) {
@@ -994,7 +1290,7 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -1009,21 +1305,25 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: AppTheme.accentColor.withOpacity(0.3),
+                    color: AppTheme.accentColor.withValues(alpha: 0.3),
                     width: 2,
                   ),
                 ),
                 child: CircleAvatar(
                   radius: 24,
                   backgroundColor: AppTheme.surfaceColor,
-                  backgroundImage: review.userAvatar.isNotEmpty ? NetworkImage(review.userAvatar) : null,
-                  child: review.userAvatar.isEmpty
-                      ? Icon(
-                          Icons.person,
-                          color: AppTheme.textSecondary,
-                          size: 24,
-                        )
-                      : null,
+                  backgroundImage:
+                      review.userAvatar.isNotEmpty
+                          ? NetworkImage(review.userAvatar)
+                          : null,
+                  child:
+                      review.userAvatar.isEmpty
+                          ? Icon(
+                            Icons.person,
+                            color: AppTheme.textSecondary,
+                            size: 24,
+                          )
+                          : null,
                 ),
               ),
               const SizedBox(width: 12),
@@ -1041,11 +1341,7 @@ class _PartnerCarDetailsScreenState extends State<PartnerCarDetailsScreen>
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Icon(
-                          Icons.star,
-                          color: Colors.amber,
-                          size: 16,
-                        ),
+                        Icon(Icons.star, color: Colors.amber, size: 16),
                         const SizedBox(width: 4),
                         Text(
                           review.rating.toString(),

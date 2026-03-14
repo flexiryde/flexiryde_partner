@@ -6,7 +6,9 @@ import 'package:intl/intl.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'services/subscription_service.dart';
 import 'services/order_service.dart';
-import 'models/order.dart' as app_models;
+import 'models/unified_booking_model.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 
 class PartnerAnalyticsScreen extends StatefulWidget {
   const PartnerAnalyticsScreen({super.key});
@@ -20,7 +22,7 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
   late TabController _tabController;
   bool _isLoading = true;
   bool _hasEliteProAccess = false;
-  
+
   // Analytics data
   Map<String, dynamic> _orderStats = {};
   List<Map<String, dynamic>> _earningsData = [];
@@ -59,9 +61,9 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
     setState(() => _isLoading = true);
 
     try {
-      // Load order statistics
-      final stats = await OrderService.getPartnerOrderStats();
-      
+      // Load booking statistics using unified model
+      final stats = await OrderService.getPartnerBookingStats();
+
       // Generate sample analytics data (in a real app, this would come from your backend)
       final earningsData = _generateEarningsData();
       final peakHoursData = _generatePeakHoursData();
@@ -83,7 +85,7 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
   List<Map<String, dynamic>> _generateEarningsData() {
     final now = DateTime.now();
     final data = <Map<String, dynamic>>[];
-    
+
     for (int i = 29; i >= 0; i--) {
       final date = now.subtract(Duration(days: i));
       final earnings = 5000 + (DateTime.now().millisecondsSinceEpoch % 3000);
@@ -93,23 +95,34 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
         'trips': 2 + (DateTime.now().millisecondsSinceEpoch % 5),
       });
     }
-    
+
     return data;
   }
 
   List<Map<String, dynamic>> _generatePeakHoursData() {
     final data = <Map<String, dynamic>>[];
-    final hours = ['6AM', '8AM', '10AM', '12PM', '2PM', '4PM', '6PM', '8PM', '10PM'];
-    
+    final hours = [
+      '6AM',
+      '8AM',
+      '10AM',
+      '12PM',
+      '2PM',
+      '4PM',
+      '6PM',
+      '8PM',
+      '10PM',
+    ];
+
     for (int i = 0; i < hours.length; i++) {
-      final requests = 5 + (i * 2) + (DateTime.now().millisecondsSinceEpoch % 10);
+      final requests =
+          5 + (i * 2) + (DateTime.now().millisecondsSinceEpoch % 10);
       data.add({
         'hour': hours[i],
         'requests': requests,
         'earnings': requests * 1500.0,
       });
     }
-    
+
     return data;
   }
 
@@ -127,40 +140,47 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1D1D1D),
-        title: Row(
-          children: [
-            const Icon(Icons.star, color: Color(0xFFFFD700), size: 32),
-            const SizedBox(width: 12),
-            const Text(
-              'ElitePro Required',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+      builder:
+          (context) => AlertDialog(
+            backgroundColor: const Color(0xFF1D1D1D),
+            title: Row(
+              children: [
+                const Icon(Icons.star, color: Color(0xFFFFD700), size: 32),
+                const SizedBox(width: 12),
+                const Text(
+                  'ElitePro Required',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-        content: const Text(
-          'Advanced analytics are exclusive to ElitePro partners. Upgrade to ElitePro to access detailed performance insights, earnings breakdowns, and strategic data.',
-          style: TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              Navigator.pushNamed(context, '/subscription');
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFFD700),
-              foregroundColor: Colors.black,
+            content: const Text(
+              'Advanced analytics are exclusive to ElitePro partners. Upgrade to ElitePro to access detailed performance insights, earnings breakdowns, and strategic data.',
+              style: TextStyle(color: Colors.white70),
             ),
-            child: const Text('Upgrade to ElitePro'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text(
+                  'Cancel',
+                  style: TextStyle(color: Colors.grey),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  Navigator.pushNamed(context, '/subscription');
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFFFD700),
+                  foregroundColor: Colors.black,
+                ),
+                child: const Text('Upgrade to ElitePro'),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -232,17 +252,20 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
           ],
         ),
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Colors.white))
-          : TabBarView(
-              controller: _tabController,
-              children: [
-                _buildOverviewTab(),
-                _buildEarningsTab(),
-                _buildPeakHoursTab(),
-                _buildLocationsTab(),
-              ],
-            ),
+      body:
+          _isLoading
+              ? const Center(
+                child: CircularProgressIndicator(color: Colors.white),
+              )
+              : TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildOverviewTab(),
+                  _buildEarningsTab(),
+                  _buildPeakHoursTab(),
+                  _buildLocationsTab(),
+                ],
+              ),
     );
   }
 
@@ -287,23 +310,23 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
           Icons.pending,
           Colors.orange,
         ),
-        _buildStatCard(
-          'Rating',
-          '4.8',
-          Icons.star,
-          const Color(0xFFFFD700),
-        ),
+        _buildStatCard('Rating', '4.8', Icons.star, const Color(0xFFFFD700)),
       ],
     );
   }
 
-  Widget _buildStatCard(String title, String value, IconData icon, Color color) {
+  Widget _buildStatCard(
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFF1D1D1D),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -327,10 +350,7 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
           const SizedBox(height: 4),
           Text(
             title,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 12,
-            ),
+            style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
         ],
       ),
@@ -358,11 +378,26 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
           ),
           child: Column(
             children: [
-              _buildActivityItem('Trip completed', 'Lagos Airport → Victoria Island', '₦15,000', '2 hours ago'),
+              _buildActivityItem(
+                'Trip completed',
+                'Lagos Airport → Victoria Island',
+                '₦15,000',
+                '2 hours ago',
+              ),
               const Divider(color: Colors.white24, height: 32),
-              _buildActivityItem('New booking', 'Ikeja → Lekki', '₦12,500', '4 hours ago'),
+              _buildActivityItem(
+                'New booking',
+                'Ikeja → Lekki',
+                '₦12,500',
+                '4 hours ago',
+              ),
               const Divider(color: Colors.white24, height: 32),
-              _buildActivityItem('Payment received', 'Weekly payout', '₦45,000', '1 day ago'),
+              _buildActivityItem(
+                'Payment received',
+                'Weekly payout',
+                '₦45,000',
+                '1 day ago',
+              ),
             ],
           ),
         ),
@@ -370,7 +405,12 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
     );
   }
 
-  Widget _buildActivityItem(String title, String subtitle, String amount, String time) {
+  Widget _buildActivityItem(
+    String title,
+    String subtitle,
+    String amount,
+    String time,
+  ) {
     return Row(
       children: [
         Container(
@@ -380,7 +420,11 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
             color: Colors.grey[800],
             borderRadius: BorderRadius.circular(20),
           ),
-          child: const Icon(Icons.directions_car, color: Colors.white, size: 20),
+          child: const Icon(
+            Icons.directions_car,
+            color: Colors.white,
+            size: 20,
+          ),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -396,10 +440,7 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
               ),
               Text(
                 subtitle,
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 12,
-                ),
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
               ),
             ],
           ),
@@ -416,10 +457,7 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
             ),
             Text(
               time,
-              style: const TextStyle(
-                color: Colors.white70,
-                fontSize: 12,
-              ),
+              style: const TextStyle(color: Colors.white70, fontSize: 12),
             ),
           ],
         ),
@@ -462,7 +500,9 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
           const SizedBox(height: 20),
           SizedBox(
             height: 200,
-            child: _buildSimpleChart(_earningsData.map((e) => e['earnings'] as double).toList()),
+            child: _buildSimpleChart(
+              _earningsData.map((e) => e['earnings'] as double).toList(),
+            ),
           ),
         ],
       ),
@@ -483,8 +523,14 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
   }
 
   Widget _buildEarningsBreakdown() {
-    final totalEarnings = _earningsData.fold<double>(0, (sum, item) => sum + (item['earnings'] as double));
-    final totalTrips = _earningsData.fold<int>(0, (sum, item) => sum + (item['trips'] as int));
+    final totalEarnings = _earningsData.fold<double>(
+      0,
+      (sum, item) => sum + (item['earnings'] as double),
+    );
+    final totalTrips = _earningsData.fold<int>(
+      0,
+      (sum, item) => sum + (item['trips'] as int),
+    );
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -504,9 +550,15 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
             ),
           ),
           const SizedBox(height: 16),
-          _buildBreakdownRow('Total Earnings', '₦${NumberFormat('#,##0').format(totalEarnings)}'),
+          _buildBreakdownRow(
+            'Total Earnings',
+            '₦${NumberFormat('#,##0').format(totalEarnings)}',
+          ),
           _buildBreakdownRow('Total Trips', '$totalTrips'),
-          _buildBreakdownRow('Average per Trip', '₦${NumberFormat('#,##0').format(totalEarnings / totalTrips)}'),
+          _buildBreakdownRow(
+            'Average per Trip',
+            '₦${NumberFormat('#,##0').format(totalEarnings / totalTrips)}',
+          ),
           _buildBreakdownRow('Commission Rate', '10% (ElitePro)'),
         ],
       ),
@@ -519,10 +571,7 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: const TextStyle(color: Colors.white70),
-          ),
+          Text(label, style: const TextStyle(color: Colors.white70)),
           Text(
             value,
             style: const TextStyle(
@@ -568,45 +617,42 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
             ),
           ),
           const SizedBox(height: 20),
-          SizedBox(
-            height: 200,
-            child: _buildBarChart(_peakHoursData),
-          ),
+          SizedBox(height: 200, child: _buildBarChart(_peakHoursData)),
         ],
       ),
     );
   }
 
   Widget _buildBarChart(List<Map<String, dynamic>> data) {
-    final maxRequests = data.map((e) => e['requests'] as int).reduce((a, b) => a > b ? a : b);
+    final maxRequests = data
+        .map((e) => e['requests'] as int)
+        .reduce((a, b) => a > b ? a : b);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: data.map((item) {
-        final height = (item['requests'] as int) / maxRequests * 150;
-        return Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            Container(
-              width: 30,
-              height: height,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFD700),
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              item['hour'] as String,
-              style: const TextStyle(
-                color: Colors.white70,
-                fontSize: 12,
-              ),
-            ),
-          ],
-        );
-      }).toList(),
+      children:
+          data.map((item) {
+            final height = (item['requests'] as int) / maxRequests * 150;
+            return Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Container(
+                  width: 30,
+                  height: height,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFD700),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  item['hour'] as String,
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+              ],
+            );
+          }).toList(),
     );
   }
 
@@ -632,22 +678,26 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
             ),
           ),
           const SizedBox(height: 16),
-          ...sortedData.take(5).map((item) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '${item['hour']}',
-                  style: const TextStyle(color: Colors.white),
+          ...sortedData
+              .take(5)
+              .map(
+                (item) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '${item['hour']}',
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                      Text(
+                        '${item['requests']} requests • ₦${NumberFormat('#,##0').format(item['earnings'])}',
+                        style: const TextStyle(color: Colors.white70),
+                      ),
+                    ],
+                  ),
                 ),
-                Text(
-                  '${item['requests']} requests • ₦${NumberFormat('#,##0').format(item['earnings'])}',
-                  style: const TextStyle(color: Colors.white70),
-                ),
-              ],
-            ),
-          )),
+              ),
         ],
       ),
     );
@@ -726,51 +776,57 @@ class _PartnerAnalyticsScreenState extends State<PartnerAnalyticsScreen>
             ),
           ),
           const SizedBox(height: 16),
-          ..._topLocations.map((location) => Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[800],
-                    borderRadius: BorderRadius.circular(20),
+          ..._topLocations.map(
+            (location) => Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[800],
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Icon(
+                      Icons.location_on,
+                      color: Colors.white,
+                      size: 20,
+                    ),
                   ),
-                  child: const Icon(Icons.location_on, color: Colors.white, size: 20),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        location['location'] as String,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          location['location'] as String,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      Text(
-                        '${location['trips']} trips',
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12,
+                        Text(
+                          '${location['trips']} trips',
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                Text(
-                  '₦${NumberFormat('#,##0').format(location['earnings'])}',
-                  style: const TextStyle(
-                    color: Colors.green,
-                    fontWeight: FontWeight.bold,
+                  Text(
+                    '₦${NumberFormat('#,##0').format(location['earnings'])}',
+                    style: const TextStyle(
+                      color: Colors.green,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          )),
+          ),
         ],
       ),
     );
@@ -788,10 +844,11 @@ class ChartPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (data.isEmpty) return;
 
-    final paint = Paint()
-      ..color = const Color(0xFFFFD700)
-      ..strokeWidth = 2
-      ..style = PaintingStyle.stroke;
+    final paint =
+        Paint()
+          ..color = const Color(0xFFFFD700)
+          ..strokeWidth = 2
+          ..style = PaintingStyle.stroke;
 
     final path = Path();
     final width = size.width / (data.length - 1);
@@ -814,4 +871,4 @@ class ChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-} 
+}

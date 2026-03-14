@@ -1,0 +1,540 @@
+Analyzing flexiryde_partner...                                  
+
+warning - Unused import: 'partner_privacy_policy_screen.dart' - lib\add_car_screen.dart:11:8 - unused_import
+   info - Constructors for public widgets should have a named 'key' parameter - lib\add_car_screen.dart:909:7 - use_key_in_widget_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\add_car_screen.dart:977:41 - deprecated_member_use
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\admin_migration_screen.dart:2:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/services/migration_script.dart' - lib\admin_migration_screen.dart:2:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\admin_migration_screen.dart:3:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/theme/app_theme.dart' - lib\admin_migration_screen.dart:3:8 - uri_does_not_exist
+  error - Undefined name 'MigrationScript' - lib\admin_migration_screen.dart:33:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:51:66 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:54:35 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:59:59 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:64:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:65:32 - undefined_identifier
+  error - Undefined name 'MigrationScript' - lib\admin_migration_screen.dart:81:15 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:104:65 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:107:35 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:112:59 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:117:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:118:32 - undefined_identifier
+  error - Undefined name 'MigrationScript' - lib\admin_migration_screen.dart:134:15 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:156:24 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:161:20 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:165:26 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:168:47 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:173:46 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:191:25 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:192:25 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:196:27 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:197:27 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:204:27 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:205:27 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:216:24 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:231:52 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:238:34 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:246:68 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:260:40 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:261:65 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:268:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:292:38 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:295:54 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:299:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:305:40 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:318:54 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:322:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:328:47 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:344:24 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:346:43 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:353:47 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:360:34 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:369:30 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:382:30 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:405:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:412:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\admin_migration_screen.dart:428:18 - undefined_identifier
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\booking_request_details_screen.dart:6:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/theme/app_theme.dart' - lib\booking_request_details_screen.dart:6:8 - uri_does_not_exist
+   info - Don't invoke 'print' in production code - lib\booking_request_details_screen.dart:40:7 - avoid_print
+  error - Undefined name 'AppTheme' - lib\booking_request_details_screen.dart:343:27 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\booking_request_details_screen.dart:403:27 - undefined_identifier
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\booking_request_details_screen.dart:450:70 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\booking_request_details_screen.dart:452:89 - deprecated_member_use
+  error - Undefined name 'AppTheme' - lib\booking_request_details_screen.dart:475:27 - undefined_identifier
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\edit_car_screen.dart:2:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/models/partner_car.dart' - lib\edit_car_screen.dart:2:8 - uri_does_not_exist
+  error - Undefined class 'PartnerCar' - lib\edit_car_screen.dart:12:9 - undefined_class
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\edit_car_screen.dart:231:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\edit_car_screen.dart:422:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\edit_car_screen.dart:461:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\edit_car_screen.dart:771:65 - deprecated_member_use
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\forget_password_screen.dart:5:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/verify_otp_screen.dart' - lib\forget_password_screen.dart:5:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\home_screen.dart:5:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/partner_car_details_screen.dart' - lib\home_screen.dart:5:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\home_screen.dart:9:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/models/partner_car.dart' - lib\home_screen.dart:9:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\home_screen.dart:10:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/partner_chat_screen.dart' - lib\home_screen.dart:10:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\home_screen.dart:11:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/partner_profile_screen.dart' - lib\home_screen.dart:11:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\home_screen.dart:12:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/services/wallet_service.dart' - lib\home_screen.dart:12:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\home_screen.dart:13:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/models/wallet.dart' - lib\home_screen.dart:13:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\home_screen.dart:14:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/services/notification_service.dart' - lib\home_screen.dart:14:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\home_screen.dart:15:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/partner_notification_center_screen.dart' - lib\home_screen.dart:15:8 - uri_does_not_exist
+  error - The name 'PartnerChatScreen' isn't a class - lib\home_screen.dart:102:28 - creation_with_non_type
+  error - The name 'PartnerProfileScreen' isn't a class - lib\home_screen.dart:104:28 - creation_with_non_type
+  error - Undefined class 'PartnerCar' - lib\home_screen.dart:140:30 - undefined_class
+  error - The method 'PartnerCarDetailsScreen' isn't defined for the type '_HomeScreenState' - lib\home_screen.dart:144:66 - undefined_method
+  error - The name 'PartnerProfileScreen' isn't a class - lib\home_screen.dart:298:85 - creation_with_non_type
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\home_screen.dart:304:80 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\home_screen.dart:309:80 - deprecated_member_use
+  error - Undefined name 'NotificationService' - lib\home_screen.dart:350:45 - undefined_identifier
+  error - The name 'PartnerNotificationCenterScreen' isn't a class - lib\home_screen.dart:361:95 - creation_with_non_type
+  error - The name 'WalletBalance' isn't a type, so it can't be used as a type argument - lib\home_screen.dart:478:26 - non_type_as_type_argument
+  error - Undefined name 'WalletService' - lib\home_screen.dart:479:66 - undefined_identifier
+  error - Undefined name 'PartnerCar' - lib\home_screen.dart:763:18 - undefined_identifier
+  error - Undefined class 'PartnerCar' - lib\home_screen.dart:823:24 - undefined_class
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\home_screen.dart:842:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\home_screen.dart:902:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\home_screen.dart:903:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\home_screen.dart:907:61 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\home_screen.dart:908:59 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\home_screen.dart:1094:49 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\main.dart:77:15 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\main.dart:99:35 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\main.dart:102:34 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\main.dart:112:32 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\migration_runner.dart:27:23 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\migration_runner.dart:28:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\migration_runner.dart:35:21 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\migration_runner.dart:36:26 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\migration_runner.dart:39:21 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\migration_runner.dart:40:24 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\migration_runner.dart:93:9 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\migration_runner.dart:115:9 - use_build_context_synchronously
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\order_screen.dart:3:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/models/unified_booking_model.dart' - lib\order_screen.dart:3:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\order_screen.dart:4:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/services/order_service.dart' - lib\order_screen.dart:4:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\order_screen.dart:5:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/services/notification_service.dart' - lib\order_screen.dart:5:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\order_screen.dart:6:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/widgets/booking_card.dart' - lib\order_screen.dart:6:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\order_screen.dart:7:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/widgets/status_badge.dart' - lib\order_screen.dart:7:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\order_screen.dart:8:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/theme/app_theme.dart' - lib\order_screen.dart:8:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\order_screen.dart:9:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/widgets/partner_bottom_nav_bar.dart' - lib\order_screen.dart:9:8 - uri_does_not_exist
+warning - The value of the field '_currentIndex' isn't used - lib\order_screen.dart:25:13 - unused_field
+  error - The name 'UnifiedBookingStatus' isn't a type, so it can't be used as a type argument - lib\order_screen.dart:34:14 - non_type_as_type_argument
+  error - Undefined name 'UnifiedBookingStatus' - lib\order_screen.dart:35:5 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\order_screen.dart:36:5 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\order_screen.dart:37:5 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\order_screen.dart:38:5 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:57:24 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:62:20 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:66:26 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:71:27 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:72:23 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:73:33 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:93:60 - undefined_identifier
+  error - The name 'PartnerBottomNavBar' isn't a class - lib\order_screen.dart:98:34 - creation_with_non_type
+  error - Undefined class 'UnifiedBookingStatus' - lib\order_screen.dart:102:26 - undefined_class
+  error - The name 'UnifiedBooking' isn't a type, so it can't be used as a type argument - lib\order_screen.dart:103:31 - non_type_as_type_argument
+  error - Undefined name 'OrderService' - lib\order_screen.dart:104:15 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:107:65 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:115:50 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:119:43 - undefined_identifier
+  error - The method 'BookingCard' isn't defined for the type '_OrderScreenState' - lib\order_screen.dart:138:20 - undefined_method
+  error - Undefined class 'UnifiedBookingStatus' - lib\order_screen.dart:159:27 - undefined_class
+  error - Undefined name 'UnifiedBookingStatus' - lib\order_screen.dart:165:12 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\order_screen.dart:170:12 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\order_screen.dart:175:12 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\order_screen.dart:180:12 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:198:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:211:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:220:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:229:22 - undefined_identifier
+  error - Undefined class 'UnifiedBooking' - lib\order_screen.dart:237:31 - undefined_class
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:241:64 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:244:35 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:249:59 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:254:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:255:32 - undefined_identifier
+  error - Undefined name 'OrderService' - lib\order_screen.dart:265:15 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\order_screen.dart:267:11 - undefined_identifier
+  error - Undefined name 'NotificationService' - lib\order_screen.dart:272:15 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:284:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:295:32 - undefined_identifier
+  error - Undefined class 'UnifiedBooking' - lib\order_screen.dart:305:30 - undefined_class
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:311:63 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:317:39 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:326:49 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:337:59 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:342:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:343:32 - undefined_identifier
+  error - Undefined name 'OrderService' - lib\order_screen.dart:353:15 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\order_screen.dart:355:11 - undefined_identifier
+  error - Undefined name 'NotificationService' - lib\order_screen.dart:365:15 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:377:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:388:32 - undefined_identifier
+  error - Undefined class 'UnifiedBooking' - lib\order_screen.dart:398:31 - undefined_class
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:402:57 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:405:35 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:410:59 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:415:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:416:32 - undefined_identifier
+  error - Undefined name 'OrderService' - lib\order_screen.dart:426:15 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\order_screen.dart:428:11 - undefined_identifier
+  error - Undefined name 'NotificationService' - lib\order_screen.dart:433:15 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:445:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:456:32 - undefined_identifier
+  error - Undefined class 'UnifiedBooking' - lib\order_screen.dart:466:28 - undefined_class
+  error - Undefined class 'UnifiedBooking' - lib\order_screen.dart:477:9 - undefined_class
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:484:24 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:489:20 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:493:26 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:496:47 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:523:16 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:546:30 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:547:64 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:553:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:554:62 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:567:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:574:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:582:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:599:16 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:617:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:633:16 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:651:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:682:16 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:700:22 - undefined_identifier
+  error - The method 'StatusBadge' isn't defined for the type 'BookingDetailsScreen' - lib\order_screen.dart:706:15 - undefined_method
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:712:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:735:16 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:737:35 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:744:41 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:751:26 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:760:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:780:24 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:790:24 - undefined_identifier
+  error - Undefined class 'UnifiedBooking' - lib\order_screen.dart:811:9 - undefined_class
+   info - Parameter 'key' could be a super parameter - lib\order_screen.dart:812:9 - use_super_parameters
+  error - The method 'Claim' isn't defined for the type '_ClaimSubmissionScreenState' - lib\order_screen.dart:866:19 - undefined_method
+  error - Undefined name 'OrderService' - lib\order_screen.dart:889:13 - undefined_identifier
+   info - Don't use 'BuildContext's across async gaps - lib\order_screen.dart:898:9 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\order_screen.dart:905:21 - use_build_context_synchronously
+   info - The 'child' argument should be last in widget constructor invocations - lib\order_screen.dart:1028:21 - sort_child_properties_last
+   info - Parameter 'key' could be a super parameter - lib\order_screen.dart:1044:9 - use_super_parameters
+  error - The name 'Claim' isn't a type, so it can't be used as a type argument - lib\order_screen.dart:1050:32 - non_type_as_type_argument
+  error - Undefined name 'OrderService' - lib\order_screen.dart:1051:17 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:1078:58 - undefined_identifier
+  error - Undefined class 'Claim' - lib\order_screen.dart:1103:9 - undefined_class
+   info - Parameter 'key' could be a super parameter - lib\order_screen.dart:1104:9 - use_super_parameters
+   info - Parameter 'key' could be a super parameter - lib\order_screen.dart:1178:9 - use_super_parameters
+   info - Parameter 'key' could be a super parameter - lib\order_screen.dart:1200:9 - use_super_parameters
+  error - The name 'Claim' isn't a type, so it can't be used as a type argument - lib\order_screen.dart:1206:32 - non_type_as_type_argument
+  error - Undefined name 'OrderService' - lib\order_screen.dart:1207:17 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:1234:58 - undefined_identifier
+   info - Parameter 'key' could be a super parameter - lib\order_screen.dart:1259:9 - use_super_parameters
+  error - The name 'Claim' isn't a type, so it can't be used as a type argument - lib\order_screen.dart:1265:32 - non_type_as_type_argument
+  error - Undefined name 'OrderService' - lib\order_screen.dart:1266:17 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\order_screen.dart:1293:58 - undefined_identifier
+warning - The declaration '_onBottomNavTapped' isn't referenced - lib\partner_booking_requests_screen.dart:46:8 - unused_element
+   info - Don't use 'BuildContext's across async gaps - lib\partner_booking_requests_screen.dart:427:31 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\partner_booking_requests_screen.dart:471:9 - use_build_context_synchronously
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_car_details_screen.dart:3:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/edit_car_screen.dart' - lib\partner_car_details_screen.dart:3:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_car_details_screen.dart:4:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/models/partner_car.dart' - lib\partner_car_details_screen.dart:4:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_car_details_screen.dart:5:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/theme/app_theme.dart' - lib\partner_car_details_screen.dart:5:8 - uri_does_not_exist
+  error - Undefined class 'PartnerCar' - lib\partner_car_details_screen.dart:39:9 - undefined_class
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:68:24 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:82:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:89:30 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:104:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:110:30 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:117:30 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:133:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:163:24 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:168:18 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:181:20 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:190:18 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:199:20 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:203:24 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:212:22 - undefined_identifier
+  error - The method 'EditCarScreen' isn't defined for the type '_PartnerCarDetailsScreenState' - lib\partner_car_details_screen.dart:219:41 - undefined_method
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:255:26 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:262:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:268:34 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:320:21 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:321:21 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:327:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:336:26 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:352:16 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:368:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:377:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:386:24 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:392:26 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:399:26 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:402:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:408:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:428:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:440:27 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:441:37 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:442:31 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:486:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:503:30 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:511:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:520:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:583:16 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:600:24 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:608:26 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:630:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:637:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:654:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:661:19 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:662:19 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:666:21 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:667:21 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:673:38 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:673:62 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:700:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:706:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:709:24 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:715:24 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:744:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:798:16 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:815:24 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:823:26 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:836:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:842:36 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:847:34 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:862:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:871:34 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:877:36 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:935:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:942:30 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:957:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:963:30 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:970:30 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:993:16 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:1012:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:1018:36 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:1023:34 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:1038:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:1054:36 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:1061:36 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_car_details_screen.dart:1075:22 - undefined_identifier
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_chat_screen.dart:3:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/partner_conversation_screen.dart' - lib\partner_chat_screen.dart:3:8 - uri_does_not_exist
+warning - The declaration '_onBottomNavTapped' isn't referenced - lib\partner_chat_screen.dart:130:8 - unused_element
+  error - The method 'PartnerConversationScreen' isn't defined for the type '_PartnerChatScreenState' - lib\partner_chat_screen.dart:465:37 - undefined_method
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_notification_center_screen.dart:4:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/services/notification_service.dart' - lib\partner_notification_center_screen.dart:4:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_notification_center_screen.dart:5:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/theme/app_theme.dart' - lib\partner_notification_center_screen.dart:5:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_notification_center_screen.dart:6:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/order_screen.dart' - lib\partner_notification_center_screen.dart:6:8 - uri_does_not_exist
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:27:24 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:32:20 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:36:26 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:40:47 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:47:60 - undefined_identifier
+  error - Undefined name 'NotificationService' - lib\partner_notification_center_screen.dart:49:23 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:52:73 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:60:58 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:64:51 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:100:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:113:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:122:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:131:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:151:27 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:151:48 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:153:53 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:194:38 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:203:38 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:214:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:223:34 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:233:62 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:247:16 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:249:16 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:255:16 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:257:16 - undefined_identifier
+  error - Undefined name 'NotificationService' - lib\partner_notification_center_screen.dart:301:13 - undefined_identifier
+  error - The name 'OrderScreen' isn't a class - lib\partner_notification_center_screen.dart:315:37 - creation_with_non_type
+  error - Undefined name 'NotificationService' - lib\partner_notification_center_screen.dart:322:13 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\partner_notification_center_screen.dart:327:30 - undefined_identifier
+warning - The value of the field '_initialized' isn't used - lib\partner_notification_service.dart:15:14 - unused_field
+   info - Don't use 'BuildContext's across async gaps - lib\partner_notification_service.dart:26:49 - use_build_context_synchronously
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_profile_screen.dart:3:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/partner_chat_screen.dart' - lib\partner_profile_screen.dart:3:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_profile_screen.dart:9:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/partner_your_profile_screen.dart' - lib\partner_profile_screen.dart:9:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_profile_screen.dart:10:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/partner_privacy_policy_screen.dart' - lib\partner_profile_screen.dart:10:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_profile_screen.dart:11:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/partner_terms_and_conditions_screen.dart' - lib\partner_profile_screen.dart:11:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_profile_screen.dart:12:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/partner_wallet_screen.dart' - lib\partner_profile_screen.dart:12:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_profile_screen.dart:13:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/subscription_screen.dart' - lib\partner_profile_screen.dart:13:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_profile_screen.dart:14:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/verification_badge_screen.dart' - lib\partner_profile_screen.dart:14:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_profile_screen.dart:25:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/models/partner_car.dart' - lib\partner_profile_screen.dart:25:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_profile_screen.dart:26:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/services/order_service.dart' - lib\partner_profile_screen.dart:26:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_profile_screen.dart:27:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/services/booking_migration_service.dart' - lib\partner_profile_screen.dart:27:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_profile_screen.dart:28:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/models/unified_booking_model.dart' - lib\partner_profile_screen.dart:28:8 - uri_does_not_exist
+  error - The name 'PartnerChatScreen' isn't a class - lib\partner_profile_screen.dart:143:22 - creation_with_non_type
+  error - The name 'PartnerYourProfileScreen' isn't a class - lib\partner_profile_screen.dart:319:78 - creation_with_non_type
+  error - The name 'PartnerWalletScreen' isn't a class - lib\partner_profile_screen.dart:342:78 - creation_with_non_type
+  error - The name 'VerificationBadgeScreen' isn't a class - lib\partner_profile_screen.dart:389:80 - creation_with_non_type
+  error - The name 'PartnerSubscriptionScreen' isn't a class - lib\partner_profile_screen.dart:423:78 - creation_with_non_type
+  error - The name 'PartnerPrivacyPolicyScreen' isn't a class - lib\partner_profile_screen.dart:493:78 - creation_with_non_type
+  error - The name 'PartnerTermsAndConditionsScreen' isn't a class - lib\partner_profile_screen.dart:516:78 - creation_with_non_type
+  error - The name 'PartnerSubscriptionScreen' isn't a class - lib\partner_profile_screen.dart:567:90 - creation_with_non_type
+  error - The name 'PartnerSubscriptionScreen' isn't a class - lib\partner_profile_screen.dart:1044:82 - creation_with_non_type
+   info - Constructors for public widgets should have a named 'key' parameter - lib\partner_profile_screen.dart:1070:7 - use_key_in_widget_constructors
+   info - Invalid use of a private type in a public API - lib\partner_profile_screen.dart:1072:3 - library_private_types_in_public_api
+  error - The name 'PartnerCar' isn't a type, so it can't be used as a type argument - lib\partner_profile_screen.dart:1240:31 - non_type_as_type_argument
+  error - Undefined name 'BookingMigrationService' - lib\partner_profile_screen.dart:1241:15 - undefined_identifier
+  error - The name 'Claim' isn't a type, so it can't be used as a type argument - lib\partner_profile_screen.dart:1287:31 - non_type_as_type_argument
+  error - Undefined name 'OrderService' - lib\partner_profile_screen.dart:1288:15 - undefined_identifier
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\partner_settings_screen.dart:5:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/partner_password_manager_screen.dart' - lib\partner_settings_screen.dart:5:8 - uri_does_not_exist
+  error - The name 'PartnerPasswordManagerScreen' isn't a class - lib\partner_settings_screen.dart:193:92 - creation_with_non_type
+   info - Don't invoke 'print' in production code - lib\services\booking_migration_service.dart:193:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\booking_migration_service.dart:195:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\booking_migration_service.dart:206:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\booking_migration_service.dart:274:7 - avoid_print
+   info - Empty catch block - lib\services\dispatch_service.dart:377:17 - empty_catches
+   info - Empty catch block - lib\services\dispatch_service.dart:463:17 - empty_catches
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:12:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:29:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:31:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:38:5 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:52:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:54:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:60:5 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:64:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:66:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:73:5 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:91:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:92:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:93:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:94:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:97:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:99:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:102:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:145:5 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:179:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:181:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:188:5 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:202:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:206:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:211:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:212:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:215:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:217:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:220:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:223:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:226:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\migration_script.dart:229:7 - avoid_print
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\services\notification_service.dart:4:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/theme/app_theme.dart' - lib\services\notification_service.dart:4:8 - uri_does_not_exist
+  error - Undefined name 'AppTheme' - lib\services\notification_service.dart:93:19 - undefined_identifier
+   info - Empty catch block - lib\services\wallet_service.dart:51:17 - empty_catches
+   info - Empty catch block - lib\services\wallet_service.dart:86:17 - empty_catches
+   info - Empty catch block - lib\services\wallet_service.dart:174:17 - empty_catches
+   info - Empty catch block - lib\services\wallet_service.dart:217:17 - empty_catches
+   info - Statements in an if should be enclosed in a block - lib\services\wallet_service.dart:407:9 - curly_braces_in_flow_control_structures
+warning - This default clause is covered by the previous cases - lib\services\wallet_service.dart:424:9 - unreachable_switch_default
+   info - Statements in an if should be enclosed in a block - lib\services\wallet_service.dart:549:13 - curly_braces_in_flow_control_structures
+warning - This default clause is covered by the previous cases - lib\services\wallet_service.dart:565:9 - unreachable_switch_default
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\verify_otp_screen.dart:3:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/create_new_password_screen.dart' - lib\verify_otp_screen.dart:3:8 - uri_does_not_exist
+  error - The name 'PartnerCreateNewPasswordScreen' isn't a class - lib\verify_otp_screen.dart:63:55 - creation_with_non_type
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\widgets\booking_card.dart:2:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/models/unified_booking_model.dart' - lib\widgets\booking_card.dart:2:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\widgets\booking_card.dart:3:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/widgets/status_badge.dart' - lib\widgets\booking_card.dart:3:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\widgets\booking_card.dart:4:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/theme/app_theme.dart' - lib\widgets\booking_card.dart:4:8 - uri_does_not_exist
+  error - Undefined class 'UnifiedBooking' - lib\widgets\booking_card.dart:7:9 - undefined_class
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:28:16 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:57:36 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:58:70 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:64:34 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:65:68 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:79:34 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:86:34 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:94:34 - undefined_identifier
+  error - The method 'StatusBadge' isn't defined for the type 'BookingCard' - lib\widgets\booking_card.dart:103:17 - undefined_method
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:110:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:116:60 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:118:67 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:130:32 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:136:57 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:138:96 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:184:52 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:185:67 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:187:36 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:188:36 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:207:22 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:210:38 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:220:28 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:228:28 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\booking_card.dart:245:12 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:250:47 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:253:41 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:256:34 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:266:53 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:269:41 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:272:34 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\booking_card.dart:281:12 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:286:52 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:289:41 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:292:34 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:307:51 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:310:41 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\booking_card.dart:313:34 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\booking_card.dart:326:30 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\booking_card.dart:327:30 - undefined_identifier
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\widgets\status_badge.dart:2:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/models/unified_booking_model.dart' - lib\widgets\status_badge.dart:2:8 - uri_does_not_exist
+   info - The imported package 'elites_chauffeur_partner' isn't a dependency of the importing package - lib\widgets\status_badge.dart:3:8 - depend_on_referenced_packages
+  error - Target of URI doesn't exist: 'package:elites_chauffeur_partner/theme/app_theme.dart' - lib\widgets\status_badge.dart:3:8 - uri_does_not_exist
+  error - Undefined class 'UnifiedBookingStatus' - lib\widgets\status_badge.dart:6:9 - undefined_class
+  error - The body might complete normally, causing 'null' to be returned, but the return type, 'Color', is a potentially non-nullable type - lib\widgets\status_badge.dart:36:9 - body_might_complete_normally
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\status_badge.dart:38:12 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\status_badge.dart:40:12 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\status_badge.dart:42:12 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\status_badge.dart:44:12 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\status_badge.dart:46:12 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\status_badge.dart:48:12 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\status_badge.dart:49:16 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\status_badge.dart:50:12 - undefined_identifier
+  error - Undefined name 'AppTheme' - lib\widgets\status_badge.dart:51:16 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\status_badge.dart:52:12 - undefined_identifier
+  error - The body might complete normally, causing 'null' to be returned, but the return type, 'String', is a potentially non-nullable type - lib\widgets\status_badge.dart:57:10 - body_might_complete_normally
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\status_badge.dart:59:12 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\status_badge.dart:61:12 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\status_badge.dart:63:12 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\status_badge.dart:65:12 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\status_badge.dart:67:12 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\status_badge.dart:69:12 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\status_badge.dart:71:12 - undefined_identifier
+  error - Undefined name 'UnifiedBookingStatus' - lib\widgets\status_badge.dart:73:12 - undefined_identifier
+

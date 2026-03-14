@@ -17,7 +17,10 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      return web;
+      throw UnsupportedError(
+        'DefaultFirebaseOptions have not been configured for web - '
+        'you can reconfigure this by running the FlutterFire CLI again.',
+      );
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -25,9 +28,15 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        return macos;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for macos - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
       case TargetPlatform.windows:
-        return windows;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for windows - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -40,49 +49,22 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyAbOydrfhUj--LiDAHIj89M8ZW6dFVBIM4',
-    appId: '1:788036523638:web:2753695a41e70ed165b157',
-    messagingSenderId: '788036523638',
-    projectId: 'elites-chauffeur-mcmn9c',
-    authDomain: 'elites-chauffeur-mcmn9c.firebaseapp.com',
-    storageBucket: 'elites-chauffeur-mcmn9c.appspot.com',
-  );
-
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBUlXndbJ5wKiGYIB25PYqcnYQqvdCE1fc',
-    appId: '1:788036523638:android:ab24ed3d014495c865b157',
-    messagingSenderId: '788036523638',
-    projectId: 'elites-chauffeur-mcmn9c',
-    storageBucket: 'elites-chauffeur-mcmn9c.appspot.com',
+    apiKey: 'AIzaSyAhXd488yKU7jLxlxTzIPveRuA4nDuX6h0',
+    appId: '1:1031580291327:android:62a2a2e991c4b6fc3d7cca',
+    messagingSenderId: '1031580291327',
+    projectId: 'flexirydetechltd',
+    storageBucket: 'flexirydetechltd.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCc1D4KcV578UjdjJV7zLK2U9unvd-5jhc',
-    appId: '1:788036523638:ios:8b7ad29098323e2e65b157',
-    messagingSenderId: '788036523638',
-    projectId: 'elites-chauffeur-mcmn9c',
-    storageBucket: 'elites-chauffeur-mcmn9c.appspot.com',
-    iosClientId: '788036523638-ejbjved344p0i0s67ht48nebeo3sjhqm.apps.googleusercontent.com',
-    iosBundleId: 'com.example.elitesChauffeurPartner',
-  );
-
-  static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyCc1D4KcV578UjdjJV7zLK2U9unvd-5jhc',
-    appId: '1:788036523638:ios:8b7ad29098323e2e65b157',
-    messagingSenderId: '788036523638',
-    projectId: 'elites-chauffeur-mcmn9c',
-    storageBucket: 'elites-chauffeur-mcmn9c.appspot.com',
-    iosClientId: '788036523638-ejbjved344p0i0s67ht48nebeo3sjhqm.apps.googleusercontent.com',
-    iosBundleId: 'com.example.elitesChauffeurPartner',
-  );
-
-  static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyAbOydrfhUj--LiDAHIj89M8ZW6dFVBIM4',
-    appId: '1:788036523638:web:cfd9a6262c8dc03465b157',
-    messagingSenderId: '788036523638',
-    projectId: 'elites-chauffeur-mcmn9c',
-    authDomain: 'elites-chauffeur-mcmn9c.firebaseapp.com',
-    storageBucket: 'elites-chauffeur-mcmn9c.appspot.com',
+    apiKey: 'AIzaSyBbOLfVIpJAD1HosHyw8phEqOkZ1fczzX4',
+    appId: '1:1031580291327:ios:b3a72e3bbf70cd533d7cca',
+    messagingSenderId: '1031580291327',
+    projectId: 'flexirydetechltd',
+    storageBucket: 'flexirydetechltd.firebasestorage.app',
+    iosClientId:
+        '1031580291327-n61pa37psp84crln1curk6tsqu0tu3cr.apps.googleusercontent.com',
+    iosBundleId: 'com.example.flexiryde',
   );
 }

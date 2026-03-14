@@ -1,11 +1,11 @@
 {
-    "name": "elites_chauffeur_partner",
-    "short_name": "elites_chauffeur_partner",
+    "name": "FlexiRyde - Partner App",
+    "short_name": "flexiryde_partner",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "A comprehensive partner management application for the FlexiRyde platform.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

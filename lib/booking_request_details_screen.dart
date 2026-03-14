@@ -1,19 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:async';
-// Assuming you have a service to handle orders
-import 'package:elites_chauffeur_partner/theme/app_theme.dart'; // Assuming you have a file for your app theme
+import 'theme/app_theme.dart';
+import 'models/driver.dart';
+import 'services/driver_service.dart';
 
 class BookingRequestDetailsScreen extends StatefulWidget {
   final String bookingId;
   const BookingRequestDetailsScreen({super.key, required this.bookingId});
 
   @override
-  State<BookingRequestDetailsScreen> createState() => _BookingRequestDetailsScreenState();
+  State<BookingRequestDetailsScreen> createState() =>
+      _BookingRequestDetailsScreenState();
 }
 
-class _BookingRequestDetailsScreenState extends State<BookingRequestDetailsScreen> {
+class _BookingRequestDetailsScreenState
+    extends State<BookingRequestDetailsScreen> {
+  // Helper to parse Firestore Timestamp or String to DateTime
+  DateTime? _parseFirestoreDate(dynamic value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is String) return DateTime.tryParse(value);
+    return null;
+  }
+
   bool _isLoading = false;
   Map<String, dynamic>? bookingData;
   StreamSubscription<DocumentSnapshot>? _bookingListener;
@@ -30,16 +41,19 @@ class _BookingRequestDetailsScreenState extends State<BookingRequestDetailsScree
         .collection('bookings')
         .doc(widget.bookingId)
         .snapshots()
-        .listen((snapshot) {
-      if (snapshot.exists) {
-        setState(() => bookingData = snapshot.data());
-      } else {
-        setState(() => bookingData = null);
-      }
-    }, onError: (error) {
-      print('Error listening to booking: $error');
-      setState(() => bookingData = null);
-    });
+        .listen(
+          (snapshot) {
+            if (snapshot.exists) {
+              setState(() => bookingData = snapshot.data());
+            } else {
+              setState(() => bookingData = null);
+            }
+          },
+          onError: (error) {
+            debugPrint('Error listening to booking: $error');
+            setState(() => bookingData = null);
+          },
+        );
   }
 
   @override
@@ -57,7 +71,10 @@ class _BookingRequestDetailsScreenState extends State<BookingRequestDetailsScree
   }
 
   // Status update functions
-  Future<void> _updateBookingStatus(String newStatus, {String? rejectionReason}) async {
+  Future<void> _updateBookingStatus(
+    String newStatus, {
+    String? rejectionReason,
+  }) async {
     if (_partnerId == null) return;
 
     setState(() => _isLoading = true);
@@ -82,10 +99,17 @@ class _BookingRequestDetailsScreenState extends State<BookingRequestDetailsScree
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Status updated to ${newStatus.toUpperCase()}'),
-            backgroundColor: AppTheme.successColor,
+            content: Text(
+              'Status updated to ${newStatus.toUpperCase()}',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onPrimary,
+              ),
+            ),
+            backgroundColor: Theme.of(context).colorScheme.primary,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         );
       }
@@ -93,10 +117,17 @@ class _BookingRequestDetailsScreenState extends State<BookingRequestDetailsScree
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to update status: $e'),
-            backgroundColor: AppTheme.errorColor,
+            content: Text(
+              'Failed to update status: $e',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onError,
+              ),
+            ),
+            backgroundColor: Theme.of(context).colorScheme.error,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         );
       }
@@ -111,104 +142,91 @@ class _BookingRequestDetailsScreenState extends State<BookingRequestDetailsScree
 
   Future<void> _handleRejectBooking() async {
     final TextEditingController reasonController = TextEditingController();
-    
+
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppTheme.cardColor,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            Icon(Icons.cancel, color: AppTheme.errorColor),
-            const SizedBox(width: 8),
-            Text('Reject Booking', style: TextStyle(color: AppTheme.textPrimary)),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Are you sure you want to reject this booking?', 
-                 style: TextStyle(color: AppTheme.textSecondary)),
-            const SizedBox(height: 16),
-            TextField(
-              controller: reasonController,
-              decoration: InputDecoration(
-                labelText: 'Reason for rejection (optional)',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                fillColor: AppTheme.surfaceColor,
-                filled: true,
-              ),
-              style: TextStyle(color: AppTheme.textPrimary),
-              maxLines: 3,
+      builder:
+          (context) => AlertDialog(
+            backgroundColor: Theme.of(context).cardColor,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
             ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
+            title: Row(
+              children: [
+                Icon(Icons.cancel, color: Theme.of(context).colorScheme.error),
+                const SizedBox(width: 8),
+                Text(
+                  'Reject Booking',
+                  style: TextStyle(
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                  ),
+                ),
+              ],
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Are you sure you want to reject this booking?',
+                  style: TextStyle(
+                    color: Theme.of(context).textTheme.bodySmall?.color,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: reasonController,
+                  decoration: InputDecoration(
+                    labelText: 'Reason for rejection (optional)',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    fillColor: Theme.of(context).colorScheme.surface,
+                    filled: true,
+                  ),
+                  style: TextStyle(
+                    color: Theme.of(context).textTheme.bodyLarge?.color,
+                  ),
+                  maxLines: 3,
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(
+                  'Cancel',
+                  style: TextStyle(
+                    color: Theme.of(context).textTheme.bodySmall?.color,
+                  ),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(context, true),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.error,
+                ),
+                child: Text('Reject'),
+              ),
+            ],
           ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.errorColor),
-            child: const Text('Reject'),
-          ),
-        ],
-      ),
     );
 
     if (confirmed == true) {
-      await _updateBookingStatus('rejected', rejectionReason: reasonController.text.trim());
+      await _updateBookingStatus(
+        'rejected',
+        rejectionReason: reasonController.text.trim(),
+      );
     }
-  }
-
-  Future<void> _handlePaymentReceived() async {
-    await _updateBookingStatus('paid');
   }
 
   Future<void> _handleStartRide() async {
     await _updateBookingStatus('ongoing');
   }
 
-  Future<void> _handleCompleteRide() async {
-    await _updateBookingStatus('completed');
-  }
-
-  // Get current status for checkbox logic
-  String _getCurrentStatus() {
-    return bookingData?['status'] ?? '';
-  }
-
-  // Check if status is completed based on current booking status
-  bool _isStatusCompleted(String statusToCheck) {
-    final currentStatus = _getCurrentStatus();
-    
-    switch (statusToCheck) {
-      case 'accepted':
-        return currentStatus == 'awaitingPayment' || 
-               currentStatus == 'paid' || 
-               currentStatus == 'ongoing' || 
-               currentStatus == 'completed';
-      case 'payment':
-        return currentStatus == 'paid' || 
-               currentStatus == 'ongoing' || 
-               currentStatus == 'completed';
-      case 'ongoing':
-        return currentStatus == 'ongoing' || 
-               currentStatus == 'completed';
-      case 'completed':
-        return currentStatus == 'completed';
-      case 'rejected':
-        return currentStatus == 'rejected';
-      default:
-        return false;
-    }
-  }
-
   // Get action button for current status
   Widget? _getActionButton() {
-    final currentStatus = _getCurrentStatus();
-    
+    final currentStatus = bookingData?['status'] ?? '';
+
     switch (currentStatus) {
       case 'pending':
         return Row(
@@ -216,12 +234,18 @@ class _BookingRequestDetailsScreenState extends State<BookingRequestDetailsScree
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: _isLoading ? null : _handleAcceptBooking,
-                icon: Icon(Icons.check, color: AppTheme.primaryColor),
-                label: Text('Accept', style: TextStyle(color: AppTheme.primaryColor)),
+                icon: Icon(
+                  Icons.check,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                label: Text('Accept'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.successColor,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  foregroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
             ),
@@ -229,94 +253,407 @@ class _BookingRequestDetailsScreenState extends State<BookingRequestDetailsScree
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: _isLoading ? null : _handleRejectBooking,
-                icon: Icon(Icons.close, color: AppTheme.primaryColor),
-                label: Text('Reject', style: TextStyle(color: AppTheme.primaryColor)),
+                icon: Icon(
+                  Icons.close,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                label: Text('Reject'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.errorColor,
+                  backgroundColor: Theme.of(context).colorScheme.error,
+                  foregroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
             ),
           ],
         );
       case 'awaitingPayment':
-        return ElevatedButton.icon(
-          onPressed: _isLoading ? null : _handlePaymentReceived,
-          icon: Icon(Icons.payment, color: AppTheme.primaryColor),
-          label: Text('Mark Payment Received', style: TextStyle(color: AppTheme.primaryColor)),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.infoColor,
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        return null;
+      case 'confirmed':
+        final assignedDriverId = bookingData?['assignedDriverId'];
+        if (assignedDriverId == null || assignedDriverId.toString().isEmpty) {
+          return ElevatedButton.icon(
+            onPressed:
+                _isLoading ? null : () => _showAssignDriverSheet(context),
+            icon: Icon(Icons.person_add, color: AppColors.darkBackground),
+            label: Text('Assign Driver'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: AppColors.darkBackground,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          );
+        }
+        return Container(
+          padding: EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: AppColors.success.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.success),
+          ),
+          child: Center(
+            child: Text(
+              'Driver Assigned',
+              style: TextStyle(
+                color: AppColors.success,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         );
       case 'paid':
         return ElevatedButton.icon(
           onPressed: _isLoading ? null : _handleStartRide,
-          icon: Icon(Icons.play_arrow, color: AppTheme.primaryColor),
-          label: Text('Start Ride', style: TextStyle(color: AppTheme.primaryColor)),
+          icon: Icon(
+            Icons.play_arrow,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+          label: Text('Start Ride'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.accentColor,
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            foregroundColor: AppColors.primary,
             padding: const EdgeInsets.symmetric(vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
         );
       case 'ongoing':
-        return ElevatedButton.icon(
-          onPressed: _isLoading ? null : _handleCompleteRide,
-          icon: Icon(Icons.flag, color: AppTheme.primaryColor),
-          label: Text('Complete Ride', style: TextStyle(color: AppTheme.primaryColor)),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.successColor,
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          ),
-        );
+        // --- REMOVE End Ride Button: Do not show any button in ongoing status ---
+        return null;
       default:
         return null;
     }
   }
 
+  void _showAssignDriverSheet(BuildContext context) {
+    if (_partnerId == null) return;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.darkBackground,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.6,
+          minChildSize: 0.4,
+          maxChildSize: 0.9,
+          expand: false,
+          builder: (context, scrollController) {
+            return Column(
+              children: [
+                const SizedBox(height: 12),
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.darkTextTertiary.withOpacity(0.5),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Assign Driver',
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.darkTextPrimary,
+                        ),
+                      ),
+                      IconButton(
+                        icon: Icon(
+                          Icons.close,
+                          color: AppColors.darkTextSecondary,
+                        ),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: StreamBuilder<List<Driver>>(
+                    stream: DriverService.getDriversForPartner(_partnerId!),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+
+                      if (snapshot.hasError) {
+                        return Center(
+                          child: Text(
+                            'Error loading drivers: ${snapshot.error}',
+                            style: TextStyle(color: AppColors.error),
+                          ),
+                        );
+                      }
+
+                      final drivers =
+                          (snapshot.data ?? [])
+                              .where((d) => d.isActive)
+                              .toList();
+
+                      if (drivers.isEmpty) {
+                        return Center(
+                          child: Text(
+                            'No active drivers available.\nGo to Driver Management to add one.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: AppColors.darkTextSecondary,
+                            ),
+                          ),
+                        );
+                      }
+
+                      return ListView.builder(
+                        controller: scrollController,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        itemCount: drivers.length,
+                        itemBuilder: (context, index) {
+                          final driver = drivers[index];
+                          return Card(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            color: AppColors.darkCard,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              side: BorderSide(
+                                color: AppColors.darkTextTertiary.withOpacity(
+                                  0.2,
+                                ),
+                              ),
+                            ),
+                            child: ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                              leading: CircleAvatar(
+                                backgroundColor: AppColors.darkSurface,
+                                backgroundImage:
+                                    driver.profilePictureUrl != null &&
+                                            driver.profilePictureUrl!.isNotEmpty
+                                        ? NetworkImage(
+                                          driver.profilePictureUrl!,
+                                        )
+                                        : null,
+                                child:
+                                    driver.profilePictureUrl == null ||
+                                            driver.profilePictureUrl!.isEmpty
+                                        ? Icon(
+                                          Icons.person,
+                                          color: AppColors.darkTextSecondary,
+                                        )
+                                        : null,
+                              ),
+                              title: Text(
+                                driver.fullName,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              subtitle: Text(driver.phoneNumber),
+                              trailing: SizedBox(
+                                width: 100,
+                                height: 36,
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    Navigator.pop(context); // Close sheet
+                                    _assignDriverToBooking(driver.id);
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.primary,
+                                    foregroundColor: AppColors.darkCard,
+                                    padding: EdgeInsets.zero,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                  child: const Text('Assign'),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _assignDriverToBooking(String driverId) async {
+    setState(() => _isLoading = true);
+    try {
+      await FirebaseFirestore.instance
+          .collection('bookings')
+          .doc(widget.bookingId)
+          .update({
+            'assignedDriverId': driverId,
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Driver assigned successfully'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to assign driver: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Widget _buildDetailRow(String label, String value, BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 120,
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: AppColors.darkTextTertiary,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: AppColors.darkTextPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Loading state
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: AppTheme.backgroundColor,
+        backgroundColor: AppColors.darkBackground,
         appBar: AppBar(
-          title: Text('Order Details', style: TextStyle(color: AppTheme.textPrimary)),
-          backgroundColor: AppTheme.backgroundColor,
-          iconTheme: IconThemeData(color: AppTheme.textPrimary),
-        ),
-        body: Center(child: CircularProgressIndicator(color: AppTheme.accentColor)),
-      );
-    }
-
-    if (bookingData == null) {
-      return Scaffold(
-        backgroundColor: AppTheme.backgroundColor,
-        appBar: AppBar(
-          title: Text('Order Details', style: TextStyle(color: AppTheme.textPrimary)),
-          backgroundColor: AppTheme.backgroundColor,
-          iconTheme: IconThemeData(color: AppTheme.textPrimary),
+          title: Text(
+            'Order Details',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              color: AppColors.darkTextPrimary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          backgroundColor: AppColors.darkBackground,
+          iconTheme: IconThemeData(color: AppColors.darkTextPrimary),
+          elevation: 0,
         ),
         body: Center(
-          child: Text('Order not found.', style: TextStyle(color: AppTheme.textSecondary)),
+          child: CircularProgressIndicator(color: AppColors.primary),
         ),
       );
     }
 
+    // Booking not found
+    if (bookingData == null) {
+      return Scaffold(
+        backgroundColor: AppColors.darkBackground,
+        appBar: AppBar(
+          title: Text(
+            'Order Details',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              color: AppColors.darkTextPrimary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          backgroundColor: AppColors.darkBackground,
+          iconTheme: IconThemeData(color: AppColors.darkTextPrimary),
+          elevation: 0,
+        ),
+        body: Center(
+          child: Text(
+            'Fetching Order...',
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(color: AppColors.darkTextSecondary),
+          ),
+        ),
+      );
+    }
+
+    // Booking found, show details
     final status = bookingData!['status'] ?? '';
-    final carModel = bookingData!['carModel'] ?? 'Car Model';
-    final carImageUrl = bookingData!['carImageUrl'] ?? '';
+    String carModel = '';
+    if (bookingData!['carModel'] != null &&
+        bookingData!['carModel'].toString().isNotEmpty) {
+      carModel = bookingData!['carModel'];
+    } else if (bookingData!['carData'] != null &&
+        bookingData!['carData']['model'] != null) {
+      carModel = bookingData!['carData']['model'];
+    } else {
+      carModel = 'Car Model';
+    }
+
+    String carImageUrl = '';
+    final carData = bookingData!['carData'];
+    if (carData != null) {
+      if (carData['coverImageUrl'] != null &&
+          carData['coverImageUrl'].toString().isNotEmpty) {
+        carImageUrl = carData['coverImageUrl'];
+      } else if (carData['imageUrls'] != null &&
+          carData['imageUrls'] is List &&
+          (carData['imageUrls'] as List).isNotEmpty) {
+        carImageUrl = carData['imageUrls'][0];
+      }
+    }
+    if (carImageUrl.isEmpty &&
+        bookingData!['carImageUrl'] != null &&
+        bookingData!['carImageUrl'].toString().isNotEmpty) {
+      carImageUrl = bookingData!['carImageUrl'];
+    }
     final totalAmount = (bookingData!['totalAmount'] ?? 0).toDouble();
-    final startDate = (bookingData!['startDate'] as Timestamp?)?.toDate();
-    final endDate = (bookingData!['endDate'] as Timestamp?)?.toDate();
+    final startDate = _parseFirestoreDate(bookingData!['startDate']);
+    final rawPickupTime = bookingData!['pickupTime'];
+    final pickupTime = _parseFirestoreDate(rawPickupTime);
+    final endDate = _parseFirestoreDate(bookingData!['endDate']);
     final customerName = bookingData!['customerName'] ?? 'Customer';
     final carBrand = bookingData!['carBrand'] ?? '';
     final pickupLocation = bookingData!['pickupLocation'] ?? '';
     final dropoffLocation = bookingData!['dropoffLocation'] ?? '';
     final rideOption = bookingData!['rideOption'] ?? '';
+    final driverOption = bookingData!['driverOption'] ?? 'With Driver';
+    final selfDriveCautionFee =
+        (bookingData!['selfDriveCautionFee'] ?? 0).toDouble();
     final extraServices = (bookingData!['extraServices'] as List?) ?? [];
     final customerPhone = bookingData!['customerPhone'] ?? '';
     final customerEmail = bookingData!['customerEmail'] ?? '';
@@ -324,69 +661,121 @@ class _BookingRequestDetailsScreenState extends State<BookingRequestDetailsScree
     final rejectionReason = bookingData!['rejectionReason'];
 
     return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
+      backgroundColor: AppColors.darkBackground,
       appBar: AppBar(
-        title: Text('Order Details', style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.bold)),
-        backgroundColor: AppTheme.backgroundColor,
-        iconTheme: IconThemeData(color: AppTheme.textPrimary),
+        title: Text(
+          'Order Details',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            color: AppColors.darkTextPrimary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: AppColors.darkBackground,
+        iconTheme: IconThemeData(color: AppColors.darkTextPrimary),
         elevation: 0,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // --- Car & Customer Card ---
             Container(
-              decoration: AppTheme.cardDecoration,
+              decoration: BoxDecoration(
+                color: AppColors.darkCard,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withOpacity(0.08),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
               padding: const EdgeInsets.all(20),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: carImageUrl.isNotEmpty
-                        ? Image.network(
-                            carImageUrl,
-                            width: 100,
-                            height: 80,
-                            fit: BoxFit.cover,
-                            errorBuilder: (c, e, s) => Container(
+                    child:
+                        carImageUrl.isNotEmpty
+                            ? Image.network(
+                              carImageUrl,
                               width: 100,
                               height: 80,
-                              color: AppTheme.surfaceColor,
-                              child: Icon(Icons.image_not_supported, color: AppTheme.textTertiary),
+                              fit: BoxFit.cover,
+                              errorBuilder:
+                                  (c, e, s) => Container(
+                                    width: 100,
+                                    height: 80,
+                                    color: AppColors.darkSurface,
+                                    child: Icon(
+                                      Icons.image_not_supported,
+                                      color: AppColors.darkTextTertiary,
+                                    ),
+                                  ),
+                            )
+                            : Container(
+                              width: 100,
+                              height: 80,
+                              color: AppColors.darkSurface,
+                              child: Icon(
+                                Icons.directions_car,
+                                color: AppColors.darkTextTertiary,
+                                size: 40,
+                              ),
                             ),
-                          )
-                        : Container(
-                            width: 100,
-                            height: 80,
-                            color: AppTheme.surfaceColor,
-                            child: Icon(Icons.directions_car, color: AppTheme.textTertiary, size: 40),
-                          ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(carModel, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
+                        Text(
+                          carModel,
+                          style: Theme.of(
+                            context,
+                          ).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.darkTextPrimary,
+                          ),
+                        ),
                         if (carBrand.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(top: 2),
-                            child: Text(carBrand, style: TextStyle(fontSize: 15, color: AppTheme.textSecondary)),
+                            child: Text(
+                              carBrand,
+                              style: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium?.copyWith(
+                                color: AppColors.darkTextSecondary,
+                              ),
+                            ),
                           ),
                         const SizedBox(height: 10),
-                        Text('Customer: $customerName', style: TextStyle(color: AppTheme.textSecondary, fontSize: 14)),
+                        Text(
+                          'Customer: $customerName',
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: AppColors.darkTextSecondary),
+                        ),
                         if (customerPhone.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(top: 2),
-                            child: Text('Phone: $customerPhone', style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+                            child: Text(
+                              'Phone: $customerPhone',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: AppColors.darkTextTertiary),
+                            ),
                           ),
                         if (customerEmail.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(top: 2),
-                            child: Text('Email: $customerEmail', style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+                            child: Text(
+                              'Email: $customerEmail',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: AppColors.darkTextTertiary),
+                            ),
                           ),
                       ],
                     ),
@@ -395,33 +784,90 @@ class _BookingRequestDetailsScreenState extends State<BookingRequestDetailsScree
               ),
             ),
             const SizedBox(height: 20),
-
             // --- Booking Info Card ---
             Container(
-              decoration: AppTheme.cardDecoration,
+              decoration: BoxDecoration(
+                color: AppColors.darkCard,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withOpacity(0.08),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
               padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Booking Information', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
+                  Text(
+                    'Booking Information',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.darkTextPrimary,
+                    ),
+                  ),
                   const SizedBox(height: 14),
-                  _buildDetailRow('Booking ID', widget.bookingId),
+                  _buildDetailRow('Booking ID', widget.bookingId, context),
                   if (startDate != null)
-                    _buildDetailRow('Start Date', '${_formatDate(startDate)} at ${_formatTime(startDate)}'),
+                    _buildDetailRow(
+                      'Start Date',
+                      '${_formatDate(startDate)} at ${_formatTime(startDate)}',
+                      context,
+                    ),
+                  if (pickupTime != null)
+                    _buildDetailRow(
+                      'Pickup Time',
+                      '${_formatDate(pickupTime)} at ${_formatTime(pickupTime)}',
+                      context,
+                    )
+                  else if (rawPickupTime != null &&
+                      rawPickupTime.toString().trim().isNotEmpty)
+                    _buildDetailRow(
+                      'Pickup Time',
+                      rawPickupTime.toString(),
+                      context,
+                    ),
                   if (endDate != null)
-                    _buildDetailRow('End Date', '${_formatDate(endDate)} at ${_formatTime(endDate)}'),
+                    _buildDetailRow(
+                      'End Date',
+                      '${_formatDate(endDate)} at ${_formatTime(endDate)}',
+                      context,
+                    ),
                   if (pickupLocation.isNotEmpty)
-                    _buildDetailRow('Pickup Location', pickupLocation),
+                    _buildDetailRow('Pickup Location', pickupLocation, context),
                   if (dropoffLocation.isNotEmpty)
-                    _buildDetailRow('Dropoff Location', dropoffLocation),
+                    _buildDetailRow(
+                      'Dropoff Location',
+                      dropoffLocation,
+                      context,
+                    ),
                   if (rideOption.isNotEmpty)
-                    _buildDetailRow('Ride Option', rideOption),
-                  _buildDetailRow('Total Amount', '₦${totalAmount.toStringAsFixed(0)}'),
+                    _buildDetailRow('Ride Option', rideOption, context),
+                  _buildDetailRow('Driver Option', driverOption, context),
+                  if (selfDriveCautionFee > 0)
+                    _buildDetailRow(
+                      'Caution Fee',
+                      '₦${selfDriveCautionFee.toStringAsFixed(0)}',
+                      context,
+                    ),
+                  _buildDetailRow(
+                    'Total Amount',
+                    '₦${totalAmount.toStringAsFixed(0)}',
+                    context,
+                  ),
                   if (paymentStatus.isNotEmpty)
-                    _buildDetailRow('Payment Status', paymentStatus),
+                    _buildDetailRow('Payment Status', paymentStatus, context),
                   if (extraServices.isNotEmpty) ...[
                     const SizedBox(height: 10),
-                    Text('Extra Services', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.textPrimary, fontSize: 15)),
+                    Text(
+                      'Extra Services',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.darkTextPrimary,
+                      ),
+                    ),
                     const SizedBox(height: 6),
                     ...extraServices.map<Widget>((service) {
                       final name = service['name'] ?? '';
@@ -430,10 +876,27 @@ class _BookingRequestDetailsScreenState extends State<BookingRequestDetailsScree
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Row(
                           children: [
-                            Icon(Icons.check, color: AppTheme.accentColor, size: 16),
+                            Icon(
+                              Icons.check,
+                              color: AppColors.primary,
+                              size: 16,
+                            ),
                             const SizedBox(width: 8),
-                            Expanded(child: Text(name, style: TextStyle(color: AppTheme.textSecondary))),
-                            Text('₦${price.toString()}', style: TextStyle(color: AppTheme.textPrimary)),
+                            Expanded(
+                              child: Text(
+                                name,
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.bodyMedium?.copyWith(
+                                  color: AppColors.darkTextSecondary,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              '₦${price.toString()}',
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(color: AppColors.darkTextPrimary),
+                            ),
                           ],
                         ),
                       );
@@ -445,47 +908,34 @@ class _BookingRequestDetailsScreenState extends State<BookingRequestDetailsScree
                       child: Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppTheme.errorColor.withOpacity(0.1),
+                          color: AppColors.error.withOpacity(0.08),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppTheme.errorColor.withOpacity(0.3)),
+                          border: Border.all(
+                            color: AppColors.error.withOpacity(0.18),
+                          ),
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.error_outline, color: AppTheme.errorColor, size: 20),
+                            Icon(
+                              Icons.error_outline,
+                              color: AppColors.error,
+                              size: 20,
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 'Rejection Reason: $rejectionReason',
-                                style: TextStyle(color: AppTheme.errorColor, fontSize: 14),
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(color: AppColors.error),
                               ),
                             ),
                           ],
                         ),
                       ),
                     ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
 
-            // --- Status Card ---
-            Container(
-              decoration: AppTheme.cardDecoration,
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Order Status', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
-                  const SizedBox(height: 14),
-                  _buildStatusCheckbox('Accepted or Rejected', _isStatusCompleted('accepted') || _isStatusCompleted('rejected')),
-                  _buildStatusCheckbox('Awaiting Payment from Customer', _isStatusCompleted('payment')),
-                  _buildStatusCheckbox('Payment Confirmed', _isStatusCompleted('payment')),
-                  _buildStatusCheckbox('Ongoing', _isStatusCompleted('ongoing')),
-                  _buildStatusCheckbox('Completed', _isStatusCompleted('completed')),
-                  
-                  // Action Button
                   if (_getActionButton() != null) ...[
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
                     _getActionButton()!,
                   ],
                 ],
@@ -493,78 +943,6 @@ class _BookingRequestDetailsScreenState extends State<BookingRequestDetailsScree
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildDetailRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 120,
-            child: Text(
-              label,
-              style: TextStyle(
-                color: AppTheme.textSecondary,
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: TextStyle(
-                color: AppTheme.textPrimary,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatusCheckbox(String title, bool isCompleted) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Container(
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isCompleted ? AppTheme.accentColor : Colors.transparent,
-              border: Border.all(
-                color: isCompleted ? AppTheme.accentColor : AppTheme.textTertiary,
-                width: 2,
-              ),
-            ),
-            child: isCompleted
-                ? Icon(
-                    Icons.check,
-                    color: AppTheme.primaryColor,
-                    size: 16,
-                  )
-                : null,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              title,
-              style: TextStyle(
-                color: isCompleted ? AppTheme.textPrimary : AppTheme.textSecondary,
-                fontSize: 16,
-                fontWeight: isCompleted ? FontWeight.w600 : FontWeight.normal,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

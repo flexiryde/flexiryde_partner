@@ -1,24 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:elites_chauffeur_partner/models/order.dart';
-import 'package:elites_chauffeur_partner/theme/app_theme.dart';
+import '../models/unified_booking_model.dart';
 
 class StatusBadge extends StatelessWidget {
-  final OrderStatus status;
+  final UnifiedBookingStatus status;
 
-  const StatusBadge({
-    super.key,
-    required this.status,
-  });
+  const StatusBadge({super.key, required this.status});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: _getStatusColor().withOpacity(0.1),
+        color: _getStatusColor().withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: _getStatusColor().withOpacity(0.3),
+          color: _getStatusColor().withValues(alpha: 0.3),
           width: 1,
         ),
       ),
@@ -35,35 +31,42 @@ class StatusBadge extends StatelessWidget {
 
   Color _getStatusColor() {
     switch (status) {
-      case OrderStatus.pending:
+      case UnifiedBookingStatus.pending:
         return Colors.orange;
-      case OrderStatus.confirmed:
+      case UnifiedBookingStatus.confirmed:
         return Colors.blue;
-      case OrderStatus.ongoing:
+      case UnifiedBookingStatus.awaitingPayment:
         return Colors.purple;
-      case OrderStatus.completed:
+      case UnifiedBookingStatus.ongoing:
+        return Colors.green;
+      case UnifiedBookingStatus.completed:
         return Colors.grey;
-      case OrderStatus.cancelled:
-        return AppTheme.errorColor;
-      case OrderStatus.rejected:
-        return AppTheme.errorColor;
+      case UnifiedBookingStatus.cancelled:
+      case UnifiedBookingStatus.rejected:
+        return Colors.red;
+      case UnifiedBookingStatus.expired:
+        return Colors.grey;
     }
   }
 
   String _getStatusText() {
     switch (status) {
-      case OrderStatus.pending:
-        return 'PENDING';
-      case OrderStatus.confirmed:
-        return 'APPROVED';
-      case OrderStatus.ongoing:
-        return 'ACTIVE';
-      case OrderStatus.completed:
-        return 'COMPLETED';
-      case OrderStatus.cancelled:
-        return 'CANCELLED';
-      case OrderStatus.rejected:
-        return 'REJECTED';
+      case UnifiedBookingStatus.pending:
+        return 'Pending';
+      case UnifiedBookingStatus.confirmed:
+        return 'Confirmed';
+      case UnifiedBookingStatus.awaitingPayment:
+        return 'Awaiting Payment';
+      case UnifiedBookingStatus.ongoing:
+        return 'Ongoing';
+      case UnifiedBookingStatus.completed:
+        return 'Completed';
+      case UnifiedBookingStatus.cancelled:
+        return 'Cancelled';
+      case UnifiedBookingStatus.rejected:
+        return 'Rejected';
+      case UnifiedBookingStatus.expired:
+        return 'Expired';
     }
   }
-} 
+}

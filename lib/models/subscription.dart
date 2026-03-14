@@ -1,25 +1,24 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
-enum SubscriptionTier {
-  standard,
-  elitePro
-}
+enum SubscriptionTier { standard, elitePro }
 
-enum SubscriptionStatus {
-  active,
-  inactive,
-  pending,
-  cancelled,
-  expired
+enum SubscriptionStatus { active, inactive, pending, cancelled, expired }
+
+enum PartnerTier {
+  standard(0.15), // 15% commission
+  elitePro(0.10); // 10% commission
+
+  final double commissionRate;
+  const PartnerTier(this.commissionRate);
 }
 
 enum CommissionRate {
-  standard(0.18), // 18% commission
+  standard(0.15), // 15% commission
   elitePro(0.10); // 10% commission
 
-  const CommissionRate(this.value);
   final double value;
+  const CommissionRate(this.value);
 }
 
 class PartnerSubscription {
@@ -57,7 +56,7 @@ class PartnerSubscription {
 
   factory PartnerSubscription.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
-    
+
     return PartnerSubscription(
       id: doc.id,
       partnerId: data['partnerId'] ?? '',
@@ -70,15 +69,24 @@ class PartnerSubscription {
         orElse: () => SubscriptionStatus.inactive,
       ),
       startDate: (data['startDate'] as Timestamp).toDate(),
-      endDate: data['endDate'] != null ? (data['endDate'] as Timestamp).toDate() : null,
+      endDate:
+          data['endDate'] != null
+              ? (data['endDate'] as Timestamp).toDate()
+              : null,
       nextBillingDate: (data['nextBillingDate'] as Timestamp).toDate(),
       monthlyAmount: (data['monthlyAmount'] ?? 0.0).toDouble(),
       paystackSubscriptionCode: data['paystackSubscriptionCode'],
       paystackCustomerCode: data['paystackCustomerCode'],
       createdAt: (data['createdAt'] as Timestamp).toDate(),
-      updatedAt: data['updatedAt'] != null ? (data['updatedAt'] as Timestamp).toDate() : null,
+      updatedAt:
+          data['updatedAt'] != null
+              ? (data['updatedAt'] as Timestamp).toDate()
+              : null,
       cancellationReason: data['cancellationReason'],
-      cancelledAt: data['cancelledAt'] != null ? (data['cancelledAt'] as Timestamp).toDate() : null,
+      cancelledAt:
+          data['cancelledAt'] != null
+              ? (data['cancelledAt'] as Timestamp).toDate()
+              : null,
     );
   }
 
@@ -96,13 +104,15 @@ class PartnerSubscription {
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': updatedAt != null ? Timestamp.fromDate(updatedAt!) : null,
       'cancellationReason': cancellationReason,
-      'cancelledAt': cancelledAt != null ? Timestamp.fromDate(cancelledAt!) : null,
+      'cancelledAt':
+          cancelledAt != null ? Timestamp.fromDate(cancelledAt!) : null,
     };
   }
 
   bool get isActive => status == SubscriptionStatus.active;
   bool get isElitePro => tier == SubscriptionTier.elitePro;
-  CommissionRate get commissionRate => isElitePro ? CommissionRate.elitePro : CommissionRate.standard;
+  CommissionRate get commissionRate =>
+      isElitePro ? CommissionRate.elitePro : CommissionRate.standard;
 }
 
 class SubscriptionBenefit {
@@ -137,4 +147,4 @@ class SubscriptionPlan {
     required this.benefits,
     this.isPopular = false,
   });
-} 
+}

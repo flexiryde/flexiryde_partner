@@ -57,127 +57,168 @@ class PartnerNotificationScreen extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      body: partnerId == null
-          ? Center(child: CircularProgressIndicator(color: AppTheme.accentColor))
-          : StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance
-                  .collection('notifications')
-                  .where('userId', isEqualTo: partnerId)
-                  .orderBy('createdAt', descending: true)
-                  .snapshots(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return Center(child: CircularProgressIndicator(color: AppTheme.accentColor));
-                }
-                if (snapshot.hasError) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.error_outline, color: AppTheme.errorColor, size: 48),
-                        const SizedBox(height: 16),
-                        Text('Failed to load notifications', style: TextStyle(color: AppTheme.textPrimary)),
-                      ],
-                    ),
-                  );
-                }
-                final docs = snapshot.data?.docs ?? [];
-                if (docs.isEmpty) {
-                  return _buildEmptyState(context);
-                }
-                return ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: docs.length,
-                  separatorBuilder: (context, i) => const SizedBox(height: 12),
-                  itemBuilder: (context, i) {
-                    final data = docs[i].data() as Map<String, dynamic>;
-                    final title = data['title'] ?? 'Notification';
-                    final message = data['message'] ?? '';
-                    final createdAt = (data['createdAt'] as Timestamp?)?.toDate();
-                    final isRead = data['isRead'] == true;
-                    return GestureDetector(
-                      onTap: () async {
-                        if (!isRead) {
-                          await docs[i].reference.update({'isRead': true});
-                        }
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: isRead ? AppTheme.cardColor : AppTheme.accentColor.withOpacity(0.08),
-                          borderRadius: BorderRadius.circular(14),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.04),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                          border: isRead
-                              ? null
-                              : Border.all(color: AppTheme.accentColor.withOpacity(0.3), width: 1),
-                        ),
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          leading: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: isRead ? AppTheme.surfaceColor : AppTheme.accentColor,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Icon(
-                              isRead ? Icons.notifications_none : Icons.notifications_active,
-                              color: isRead ? AppTheme.textTertiary : AppTheme.primaryColor,
-                              size: 24,
-                            ),
-                          ),
-                          title: Text(
-                            title,
-                            style: TextStyle(
-                              color: AppTheme.textPrimary,
-                              fontWeight: isRead ? FontWeight.w500 : FontWeight.bold,
-                              fontSize: 16,
-                            ),
-                          ),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SizedBox(height: 4),
-                              Text(
-                                message,
-                                style: TextStyle(
-                                  color: AppTheme.textSecondary,
-                                  fontSize: 14,
-                                ),
-                              ),
-                              if (createdAt != null) ...[
-                                const SizedBox(height: 8),
-                                Text(
-                                  _formatTimestamp(createdAt),
-                                  style: TextStyle(
-                                    color: AppTheme.textTertiary,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                          trailing: isRead
-                              ? null
-                              : Container(
-                                  width: 10,
-                                  height: 10,
-                                  decoration: BoxDecoration(
-                                    color: AppTheme.accentColor,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                        ),
+      body:
+          partnerId == null
+              ? Center(
+                child: CircularProgressIndicator(color: AppTheme.accentColor),
+              )
+              : StreamBuilder<QuerySnapshot>(
+                stream:
+                    FirebaseFirestore.instance
+                        .collection('notifications')
+                        .where('userId', isEqualTo: partnerId)
+                        .orderBy('createdAt', descending: true)
+                        .snapshots(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return Center(
+                      child: CircularProgressIndicator(
+                        color: AppTheme.accentColor,
                       ),
                     );
-                  },
-                );
-              },
-            ),
+                  }
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.error_outline,
+                            color: AppTheme.errorColor,
+                            size: 48,
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Failed to load notifications',
+                            style: TextStyle(color: AppTheme.textPrimary),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  final docs = snapshot.data?.docs ?? [];
+                  if (docs.isEmpty) {
+                    return _buildEmptyState(context);
+                  }
+                  return ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: docs.length,
+                    separatorBuilder:
+                        (context, i) => const SizedBox(height: 12),
+                    itemBuilder: (context, i) {
+                      final data = docs[i].data() as Map<String, dynamic>;
+                      final title = data['title'] ?? 'Notification';
+                      final message = data['message'] ?? '';
+                      final createdAt =
+                          (data['createdAt'] as Timestamp?)?.toDate();
+                      final isRead = data['isRead'] == true;
+                      return GestureDetector(
+                        onTap: () async {
+                          if (!isRead) {
+                            await docs[i].reference.update({'isRead': true});
+                          }
+                        },
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color:
+                                isRead
+                                    ? AppTheme.cardColor
+                                    : AppTheme.accentColor.withValues(
+                                      alpha: 0.08,
+                                    ),
+                            borderRadius: BorderRadius.circular(14),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.04),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                            border:
+                                isRead
+                                    ? null
+                                    : Border.all(
+                                      color: AppTheme.accentColor.withValues(
+                                        alpha: 0.3,
+                                      ),
+                                      width: 1,
+                                    ),
+                          ),
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            leading: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color:
+                                    isRead
+                                        ? AppTheme.surfaceColor
+                                        : AppTheme.accentColor,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                isRead
+                                    ? Icons.notifications_none
+                                    : Icons.notifications_active,
+                                color:
+                                    isRead
+                                        ? AppTheme.textTertiary
+                                        : AppTheme.primaryColor,
+                                size: 24,
+                              ),
+                            ),
+                            title: Text(
+                              title,
+                              style: TextStyle(
+                                color: AppTheme.textPrimary,
+                                fontWeight:
+                                    isRead ? FontWeight.w500 : FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const SizedBox(height: 4),
+                                Text(
+                                  message,
+                                  style: TextStyle(
+                                    color: AppTheme.textSecondary,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                if (createdAt != null) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    _formatTimestamp(createdAt),
+                                    style: TextStyle(
+                                      color: AppTheme.textTertiary,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            trailing:
+                                isRead
+                                    ? null
+                                    : Container(
+                                      width: 10,
+                                      height: 10,
+                                      decoration: BoxDecoration(
+                                        color: AppTheme.accentColor,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
       bottomNavigationBar: const PartnerBottomNavBar(currentIndex: 0),
     );
   }
@@ -194,7 +235,7 @@ class PartnerNotificationScreen extends StatelessWidget {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
+                  color: Colors.black.withValues(alpha: 0.05),
                   blurRadius: 10,
                   offset: const Offset(0, 2),
                 ),
@@ -219,10 +260,7 @@ class PartnerNotificationScreen extends StatelessWidget {
           Text(
             'You have no notifications at the moment.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 16,
-              color: AppTheme.textSecondary,
-            ),
+            style: TextStyle(fontSize: 16, color: AppTheme.textSecondary),
           ),
         ],
       ),

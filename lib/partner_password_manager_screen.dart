@@ -7,10 +7,13 @@ class PartnerPasswordManagerScreen extends StatefulWidget {
   const PartnerPasswordManagerScreen({super.key});
 
   @override
-  State<PartnerPasswordManagerScreen> createState() => _PartnerPasswordManagerScreenState();
+  State<PartnerPasswordManagerScreen> createState() =>
+      _PartnerPasswordManagerScreenState();
 }
 
-class _PartnerPasswordManagerScreenState extends State<PartnerPasswordManagerScreen> with TickerProviderStateMixin {
+class _PartnerPasswordManagerScreenState
+    extends State<PartnerPasswordManagerScreen>
+    with TickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   bool _isLoading = false;
@@ -26,7 +29,7 @@ class _PartnerPasswordManagerScreenState extends State<PartnerPasswordManagerScr
     if (currentUserEmail != null) {
       _emailController.text = currentUserEmail;
     }
-    
+
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 700),
       vsync: this,
@@ -34,7 +37,10 @@ class _PartnerPasswordManagerScreenState extends State<PartnerPasswordManagerScr
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
-    _slideAnimation = Tween<Offset>(begin: const Offset(0, 0.15), end: Offset.zero).animate(
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.15),
+      end: Offset.zero,
+    ).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
     );
     _animationController.forward();
@@ -49,26 +55,29 @@ class _PartnerPasswordManagerScreenState extends State<PartnerPasswordManagerScr
 
   Future<void> _sendResetLink() async {
     if (!_formKey.currentState!.validate()) return;
-    
+
     setState(() => _isLoading = true);
 
     try {
       await FirebaseAuth.instance.sendPasswordResetEmail(
         email: _emailController.text.trim(),
       );
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Password reset link sent! Please check your email.'),
+            content: const Text(
+              'Password reset link sent! Please check your email.',
+            ),
             backgroundColor: AppTheme.successColor,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         );
         Navigator.of(context).pop();
       }
-
     } on FirebaseAuthException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -76,7 +85,9 @@ class _PartnerPasswordManagerScreenState extends State<PartnerPasswordManagerScr
             content: Text(e.message ?? 'An error occurred.'),
             backgroundColor: AppTheme.errorColor,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         );
       }
@@ -106,7 +117,11 @@ class _PartnerPasswordManagerScreenState extends State<PartnerPasswordManagerScr
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_new, color: AppTheme.textPrimary, size: 18),
+                  icon: const Icon(
+                    Icons.arrow_back_ios_new,
+                    color: AppTheme.textPrimary,
+                    size: 18,
+                  ),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ),
@@ -162,7 +177,9 @@ class _PartnerPasswordManagerScreenState extends State<PartnerPasswordManagerScr
                         const SizedBox(height: 24),
                         Text(
                           'Reset Your Password',
-                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          style: Theme.of(
+                            context,
+                          ).textTheme.headlineSmall?.copyWith(
                             color: AppTheme.textPrimary,
                             fontWeight: FontWeight.bold,
                           ),
@@ -171,7 +188,9 @@ class _PartnerPasswordManagerScreenState extends State<PartnerPasswordManagerScr
                         Text(
                           "Enter the email associated with your account and we'll send you a link to reset your password.",
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodyLarge?.copyWith(
                             color: AppTheme.textSecondary,
                             height: 1.5,
                           ),
@@ -196,28 +215,32 @@ class _PartnerPasswordManagerScreenState extends State<PartnerPasswordManagerScr
                               ),
                               elevation: 0,
                             ),
-                            child: _isLoading
-                                ? const SizedBox(
-                                    height: 24,
-                                    width: 24,
-                                    child: CircularProgressIndicator(
-                                      color: AppTheme.primaryColor,
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Icon(Icons.send, size: 20),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        'Send Reset Link',
-                                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                        ),
+                            child:
+                                _isLoading
+                                    ? const SizedBox(
+                                      height: 24,
+                                      width: 24,
+                                      child: CircularProgressIndicator(
+                                        color: AppTheme.primaryColor,
+                                        strokeWidth: 2,
                                       ),
-                                    ],
-                                  ),
+                                    )
+                                    : Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(Icons.send, size: 20),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          'Send Reset Link',
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.titleMedium?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                           ),
                         ),
                         const SizedBox(height: 24),
@@ -232,9 +255,8 @@ class _PartnerPasswordManagerScreenState extends State<PartnerPasswordManagerScr
                             const SizedBox(width: 8),
                             Text(
                               'Check your email for the reset link',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppTheme.textTertiary,
-                              ),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: AppTheme.textTertiary),
                             ),
                           ],
                         ),
@@ -244,7 +266,7 @@ class _PartnerPasswordManagerScreenState extends State<PartnerPasswordManagerScr
                 ),
               ),
             ),
-          )
+          ),
         ],
       ),
     );
@@ -285,7 +307,10 @@ class _PartnerPasswordManagerScreenState extends State<PartnerPasswordManagerScr
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(color: AppTheme.accentColor, width: 2),
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 12,
+            ),
           ),
           validator: (value) {
             if (value == null || value.isEmpty) {

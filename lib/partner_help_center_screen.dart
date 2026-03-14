@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'theme/app_theme.dart';
-
-// In a real app, you would import the partner conversation screen
-// import 'package:elites_chauffeur_partner/partner_conversation_screen.dart';
+import 'screens/support/partner_support_screen.dart';
 
 // Data Model for an FAQ Item
 class FaqItem {
@@ -23,10 +21,12 @@ class PartnerHelpCenterScreen extends StatefulWidget {
   const PartnerHelpCenterScreen({super.key});
 
   @override
-  State<PartnerHelpCenterScreen> createState() => _PartnerHelpCenterScreenState();
+  State<PartnerHelpCenterScreen> createState() =>
+      _PartnerHelpCenterScreenState();
 }
 
-class _PartnerHelpCenterScreenState extends State<PartnerHelpCenterScreen> with TickerProviderStateMixin {
+class _PartnerHelpCenterScreenState extends State<PartnerHelpCenterScreen>
+    with TickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
@@ -35,23 +35,28 @@ class _PartnerHelpCenterScreenState extends State<PartnerHelpCenterScreen> with 
   final List<FaqItem> _faqItems = [
     FaqItem(
       question: 'How do I add a new car to my fleet?',
-      answer: 'From your main dashboard (Home screen), tap the floating "+" button at the bottom right. This will take you to the "Add Car" screen where you can fill in all the vehicle details and upload photos.',
+      answer:
+          'From your main dashboard (Home screen), tap the floating "+" button at the bottom right. This will take you to the "Add Car" screen where you can fill in all the vehicle details and upload photos.',
     ),
     FaqItem(
       question: 'How do payouts work?',
-      answer: 'All customer payments are processed securely through our gateway. Your earnings (minus the Elites Chauffeur commission) are added to your in-app wallet. You can request a withdrawal to your registered bank account according to the payout schedule.',
+      answer:
+          'All customer payments are processed securely through our gateway. Your earnings (minus the FlexiRyde commission) are added to your in-app wallet. You can request a withdrawal to your registered bank account according to the payout schedule.',
     ),
     FaqItem(
       question: 'How can I update my vehicle\'s availability?',
-      answer: 'On your dashboard, each car in your fleet list has an "Active/Inactive" switch. Simply toggle this switch to make a car available for bookings or temporarily hide it from the customer app.',
+      answer:
+          'On your dashboard, each car in your fleet list has an "Active/Inactive" switch. Simply toggle this switch to make a car available for bookings or temporarily hide it from the customer app.',
     ),
     FaqItem(
       question: 'What happens when I get a new booking?',
-      answer: 'You will receive a real-time notification in your app and an email for every new booking request. You can view all your ongoing, completed, and cancelled bookings in the "Orders" tab.',
+      answer:
+          'You will receive a real-time notification in your app and an email for every new booking request. You can view all your ongoing, completed, and cancelled bookings in the "Orders" tab.',
     ),
-     FaqItem(
+    FaqItem(
       question: 'How can I contact a customer?',
-      answer: 'Once a booking is confirmed, a new conversation thread will appear in your "Chat" tab. You can communicate directly with the customer through the in-app chat to coordinate pickup and other details.',
+      answer:
+          'Once a booking is confirmed, a new conversation thread will appear in your "Chat" tab. You can communicate directly with the customer through the in-app chat to coordinate pickup and other details.',
     ),
   ];
 
@@ -66,7 +71,10 @@ class _PartnerHelpCenterScreenState extends State<PartnerHelpCenterScreen> with 
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
-    _slideAnimation = Tween<Offset>(begin: const Offset(0, 0.15), end: Offset.zero).animate(
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.15),
+      end: Offset.zero,
+    ).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
     );
     _animationController.forward();
@@ -87,7 +95,10 @@ class _PartnerHelpCenterScreenState extends State<PartnerHelpCenterScreen> with 
         elevation: 0,
         toolbarHeight: 80.0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: AppTheme.textPrimary),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: AppTheme.textPrimary,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -142,14 +153,25 @@ class _PartnerHelpCenterScreenState extends State<PartnerHelpCenterScreen> with 
                         opacity: Tween<double>(begin: 0, end: 1).animate(
                           CurvedAnimation(
                             parent: _animationController,
-                            curve: Interval(index / _faqItems.length, 1.0, curve: Curves.easeIn),
+                            curve: Interval(
+                              index / _faqItems.length,
+                              1.0,
+                              curve: Curves.easeIn,
+                            ),
                           ),
                         ),
                         child: SlideTransition(
-                          position: Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, 0.3),
+                            end: Offset.zero,
+                          ).animate(
                             CurvedAnimation(
                               parent: _animationController,
-                              curve: Interval(index / _faqItems.length, 1.0, curve: Curves.easeOutCubic),
+                              curve: Interval(
+                                index / _faqItems.length,
+                                1.0,
+                                curve: Curves.easeOutCubic,
+                              ),
                             ),
                           ),
                           child: _buildFaqItem(_faqItems[index]),
@@ -157,8 +179,8 @@ class _PartnerHelpCenterScreenState extends State<PartnerHelpCenterScreen> with 
                       );
                     },
                   ),
-                   const SizedBox(height: 32.0),
-                   _buildContactUsSection(),
+                  const SizedBox(height: 32.0),
+                  _buildContactUsSection(),
                 ],
               ),
             ),
@@ -189,7 +211,10 @@ class _PartnerHelpCenterScreenState extends State<PartnerHelpCenterScreen> with 
             borderRadius: BorderRadius.circular(16.0),
             borderSide: BorderSide.none,
           ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 16.0,
+            horizontal: 16.0,
+          ),
         ),
       ),
     );
@@ -213,7 +238,9 @@ class _PartnerHelpCenterScreenState extends State<PartnerHelpCenterScreen> with 
         ),
         iconColor: AppTheme.accentColor,
         collapsedIconColor: AppTheme.textTertiary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.0),
+        ),
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.fromLTRB(16.0, 0, 16.0, 16.0),
@@ -229,7 +256,7 @@ class _PartnerHelpCenterScreenState extends State<PartnerHelpCenterScreen> with 
       ),
     );
   }
-  
+
   Widget _buildContactUsSection() {
     return Container(
       padding: const EdgeInsets.all(24.0),
@@ -255,18 +282,20 @@ class _PartnerHelpCenterScreenState extends State<PartnerHelpCenterScreen> with 
           Text(
             "Contact us and we will be happy to help.",
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppTheme.textSecondary,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 24),
           PrimaryButton(
             text: 'Contact Support',
             onPressed: () {
-              // In a real app, this would navigate to the PartnerConversationScreen
-              // for support. For now, we'll just print.
-              // ignore: avoid_print
-              print("Contact Us tapped"); 
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const PartnerSupportScreen(),
+                ),
+              );
             },
             icon: Icons.chat_bubble_outline_rounded,
           ),

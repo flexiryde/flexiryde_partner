@@ -6,6 +6,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../models/subscription.dart';
 import 'paystack_service.dart';
+import 'notification_service.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 
 class SubscriptionService {
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -21,10 +24,10 @@ class SubscriptionService {
       name: 'Standard Partner',
       description: 'Basic partner features with standard commission',
       monthlyPrice: 0.0,
-      commissionRate: 0.18,
+      commissionRate: 0.15,
       benefits: [
         'Access to customer bookings',
-        'Standard commission rate (18%)',
+        'Standard commission rate (15%)',
         'Weekly payouts',
         'Basic support',
       ],
@@ -51,17 +54,17 @@ class SubscriptionService {
   // Get current partner subscription
   static Future<PartnerSubscription?> getCurrentSubscription() async {
     try {
-      final doc = await _firestore
-          .collection('partner_subscriptions')
-          .doc(_currentPartnerId)
-          .get();
-      
+      final doc =
+          await _firestore
+              .collection('partner_subscriptions')
+              .doc(_currentPartnerId)
+              .get();
+
       if (doc.exists) {
         return PartnerSubscription.fromFirestore(doc);
       }
       return null;
     } catch (e) {
-      print('Error getting current subscription: $e');
       return null;
     }
   }
@@ -73,11 +76,11 @@ class SubscriptionService {
         .doc(_currentPartnerId)
         .snapshots()
         .map((doc) {
-      if (doc.exists) {
-        return PartnerSubscription.fromFirestore(doc);
-      }
-      return null;
-    });
+          if (doc.exists) {
+            return PartnerSubscription.fromFirestore(doc);
+          }
+          return null;
+        });
   }
 
   // Create ElitePro subscription
@@ -110,6 +113,15 @@ class SubscriptionService {
       );
 
       if (!subscriptionResult['success']) {
+        // Send notification for payment failure
+        await NotificationService.sendSubscriptionNotification(
+          userId: _currentPartnerId,
+          status: 'payment_failed',
+          planName: 'ElitePro',
+          amount: 12000.0,
+          reason: subscriptionResult['message'],
+        );
+
         return subscriptionResult;
       }
 
@@ -134,16 +146,30 @@ class SubscriptionService {
           .doc(_currentPartnerId)
           .set(subscription.toFirestore());
 
+      // Send notification for successful subscription activation
+      await NotificationService.sendSubscriptionNotification(
+        userId: _currentPartnerId,
+        status: 'activated',
+        planName: 'ElitePro',
+        amount: 12000.0,
+      );
+
       return {
         'success': true,
         'message': 'ElitePro subscription created successfully!',
         'subscription': subscription,
       };
     } catch (e) {
-      return {
-        'success': false,
-        'message': 'Error creating subscription: $e',
-      };
+      // Send notification for payment failure
+      await NotificationService.sendSubscriptionNotification(
+        userId: _currentPartnerId,
+        status: 'payment_failed',
+        planName: 'ElitePro',
+        amount: 12000.0,
+        reason: 'Technical error occurred',
+      );
+
+      return {'success': false, 'message': 'Error creating subscription: $e'};
     }
   }
 
@@ -154,10 +180,7 @@ class SubscriptionService {
     try {
       final subscription = await getCurrentSubscription();
       if (subscription == null) {
-        return {
-          'success': false,
-          'message': 'No active subscription found',
-        };
+        return {'success': false, 'message': 'No active subscription found'};
       }
 
       if (subscription.paystackSubscriptionCode != null) {
@@ -176,21 +199,26 @@ class SubscriptionService {
           .collection('partner_subscriptions')
           .doc(_currentPartnerId)
           .update({
-        'status': SubscriptionStatus.cancelled.toString().split('.').last,
-        'cancellationReason': reason,
-        'cancelledAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+            'status': SubscriptionStatus.cancelled.toString().split('.').last,
+            'cancellationReason': reason,
+            'cancelledAt': FieldValue.serverTimestamp(),
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+
+      // Send notification for subscription cancellation
+      await NotificationService.sendSubscriptionNotification(
+        userId: _currentPartnerId,
+        status: 'cancelled',
+        planName: 'ElitePro',
+        reason: reason,
+      );
 
       return {
         'success': true,
         'message': 'Subscription cancelled successfully',
       };
     } catch (e) {
-      return {
-        'success': false,
-        'message': 'Error cancelling subscription: $e',
-      };
+      return {'success': false, 'message': 'Error cancelling subscription: $e'};
     }
   }
 
@@ -198,12 +226,13 @@ class SubscriptionService {
   static Future<CommissionRate> getCommissionRate() async {
     try {
       final subscription = await getCurrentSubscription();
-      if (subscription != null && subscription.isActive && subscription.isElitePro) {
+      if (subscription != null &&
+          subscription.isActive &&
+          subscription.isElitePro) {
         return CommissionRate.elitePro;
       }
       return CommissionRate.standard;
     } catch (e) {
-      print('Error getting commission rate: $e');
       return CommissionRate.standard;
     }
   }
@@ -212,15 +241,18 @@ class SubscriptionService {
   static Future<bool> hasEliteProBenefits() async {
     try {
       final subscription = await getCurrentSubscription();
-      return subscription != null && subscription.isActive && subscription.isElitePro;
+      return subscription != null &&
+          subscription.isActive &&
+          subscription.isElitePro;
     } catch (e) {
-      print('Error checking ElitePro benefits: $e');
       return false;
     }
   }
 
   // Process subscription payment webhook
-  static Future<void> processSubscriptionWebhook(Map<String, dynamic> webhookData) async {
+  static Future<void> processSubscriptionWebhook(
+    Map<String, dynamic> webhookData,
+  ) async {
     try {
       final event = webhookData['event'];
       final data = webhookData['data'];
@@ -238,12 +270,15 @@ class SubscriptionService {
   }
 
   // Private methods for Paystack integration
-  static Future<Map<String, dynamic>> _createPaystackCustomer(String email) async {
+  static Future<Map<String, dynamic>> _createPaystackCustomer(
+    String email,
+  ) async {
     try {
       final response = await http.post(
         Uri.parse('https://api.paystack.co/customer'),
         headers: {
-          'Authorization': 'Bearer sk_test_81f8b66160aefece77d2f001cc66c374e7e7b05f',
+          'Authorization':
+              'Bearer <PRODUCTION_SECRET_KEY>', // TODO: Replace with production key
           'Content-Type': 'application/json',
         },
         body: jsonEncode({
@@ -252,13 +287,13 @@ class SubscriptionService {
           'last_name': 'Elites',
           'metadata': {
             'partner_id': _currentPartnerId,
-            'type': 'partner_customer'
-          }
+            'type': 'partner_customer',
+          },
         }),
       );
 
       final responseData = jsonDecode(response.body);
-      
+
       if (response.statusCode == 200 && responseData['status']) {
         return {
           'success': true,
@@ -271,10 +306,7 @@ class SubscriptionService {
         };
       }
     } catch (e) {
-      return {
-        'success': false,
-        'message': 'Network error: $e',
-      };
+      return {'success': false, 'message': 'Network error: $e'};
     }
   }
 
@@ -283,7 +315,8 @@ class SubscriptionService {
       final response = await http.post(
         Uri.parse('https://api.paystack.co/plan'),
         headers: {
-          'Authorization': 'Bearer sk_test_81f8b66160aefece77d2f001cc66c374e7e7b05f',
+          'Authorization':
+              'Bearer <PRODUCTION_SECRET_KEY>', // TODO: Replace with production key
           'Content-Type': 'application/json',
         },
         body: jsonEncode({
@@ -294,13 +327,13 @@ class SubscriptionService {
           'currency': 'NGN',
           'metadata': {
             'partner_id': _currentPartnerId,
-            'type': 'elitepro_subscription'
-          }
+            'type': 'elitepro_subscription',
+          },
         }),
       );
 
       final responseData = jsonDecode(response.body);
-      
+
       if (response.statusCode == 200 && responseData['status']) {
         return {
           'success': true,
@@ -313,10 +346,7 @@ class SubscriptionService {
         };
       }
     } catch (e) {
-      return {
-        'success': false,
-        'message': 'Network error: $e',
-      };
+      return {'success': false, 'message': 'Network error: $e'};
     }
   }
 
@@ -329,7 +359,8 @@ class SubscriptionService {
       final response = await http.post(
         Uri.parse('https://api.paystack.co/subscription'),
         headers: {
-          'Authorization': 'Bearer sk_test_81f8b66160aefece77d2f001cc66c374e7e7b05f',
+          'Authorization':
+              'Bearer <PRODUCTION_SECRET_KEY>', // TODO: Replace with production key
           'Content-Type': 'application/json',
         },
         body: jsonEncode({
@@ -338,13 +369,13 @@ class SubscriptionService {
           'authorization': cardToken,
           'metadata': {
             'partner_id': _currentPartnerId,
-            'type': 'elitepro_subscription'
-          }
+            'type': 'elitepro_subscription',
+          },
         }),
       );
 
       final responseData = jsonDecode(response.body);
-      
+
       if (response.statusCode == 200 && responseData['status']) {
         return {
           'success': true,
@@ -357,28 +388,26 @@ class SubscriptionService {
         };
       }
     } catch (e) {
-      return {
-        'success': false,
-        'message': 'Network error: $e',
-      };
+      return {'success': false, 'message': 'Network error: $e'};
     }
   }
 
-  static Future<Map<String, dynamic>> _cancelPaystackSubscription(String subscriptionCode) async {
+  static Future<Map<String, dynamic>> _cancelPaystackSubscription(
+    String subscriptionCode,
+  ) async {
     try {
       final response = await http.post(
         Uri.parse('https://api.paystack.co/subscription/disable'),
         headers: {
-          'Authorization': 'Bearer sk_test_81f8b66160aefece77d2f001cc66c374e7e7b05f',
+          'Authorization':
+              'Bearer <PRODUCTION_SECRET_KEY>', // TODO: Replace with production key
           'Content-Type': 'application/json',
         },
-        body: jsonEncode({
-          'code': subscriptionCode,
-        }),
+        body: jsonEncode({'code': subscriptionCode}),
       );
 
       final responseData = jsonDecode(response.body);
-      
+
       if (response.statusCode == 200 && responseData['status']) {
         return {
           'success': true,
@@ -391,37 +420,38 @@ class SubscriptionService {
         };
       }
     } catch (e) {
-      return {
-        'success': false,
-        'message': 'Network error: $e',
-      };
+      return {'success': false, 'message': 'Network error: $e'};
     }
   }
 
-  static Future<void> _handleSuccessfulPayment(Map<String, dynamic> data) async {
+  static Future<void> _handleSuccessfulPayment(
+    Map<String, dynamic> data,
+  ) async {
     try {
       final subscriptionCode = data['subscription']['subscription_code'];
-      
+
       // Update subscription next billing date
       await _firestore
           .collection('partner_subscriptions')
           .where('paystackSubscriptionCode', isEqualTo: subscriptionCode)
           .get()
           .then((querySnapshot) {
-        if (querySnapshot.docs.isNotEmpty) {
-          final doc = querySnapshot.docs.first;
-          final subscription = PartnerSubscription.fromFirestore(doc);
-          
-          // Update next billing date (30 days from now)
-          final nextBillingDate = DateTime.now().add(const Duration(days: 30));
-          
-          doc.reference.update({
-            'nextBillingDate': Timestamp.fromDate(nextBillingDate),
-            'status': SubscriptionStatus.active.toString().split('.').last,
-            'updatedAt': FieldValue.serverTimestamp(),
+            if (querySnapshot.docs.isNotEmpty) {
+              final doc = querySnapshot.docs.first;
+              final subscription = PartnerSubscription.fromFirestore(doc);
+
+              // Update next billing date (30 days from now)
+              final nextBillingDate = DateTime.now().add(
+                const Duration(days: 30),
+              );
+
+              doc.reference.update({
+                'nextBillingDate': Timestamp.fromDate(nextBillingDate),
+                'status': SubscriptionStatus.active.toString().split('.').last,
+                'updatedAt': FieldValue.serverTimestamp(),
+              });
+            }
           });
-        }
-      });
     } catch (e) {
       print('Error handling successful payment: $e');
     }
@@ -430,49 +460,53 @@ class SubscriptionService {
   static Future<void> _handleFailedPayment(Map<String, dynamic> data) async {
     try {
       final subscriptionCode = data['subscription']['subscription_code'];
-      
+
       // Update subscription status to inactive after grace period
       await _firestore
           .collection('partner_subscriptions')
           .where('paystackSubscriptionCode', isEqualTo: subscriptionCode)
           .get()
           .then((querySnapshot) {
-        if (querySnapshot.docs.isNotEmpty) {
-          final doc = querySnapshot.docs.first;
-          
-          doc.reference.update({
-            'status': SubscriptionStatus.inactive.toString().split('.').last,
-            'updatedAt': FieldValue.serverTimestamp(),
+            if (querySnapshot.docs.isNotEmpty) {
+              final doc = querySnapshot.docs.first;
+
+              doc.reference.update({
+                'status':
+                    SubscriptionStatus.inactive.toString().split('.').last,
+                'updatedAt': FieldValue.serverTimestamp(),
+              });
+            }
           });
-        }
-      });
     } catch (e) {
       print('Error handling failed payment: $e');
     }
   }
 
-  static Future<void> _handleSubscriptionDisabled(Map<String, dynamic> data) async {
+  static Future<void> _handleSubscriptionDisabled(
+    Map<String, dynamic> data,
+  ) async {
     try {
       final subscriptionCode = data['subscription_code'];
-      
+
       // Update subscription status to cancelled
       await _firestore
           .collection('partner_subscriptions')
           .where('paystackSubscriptionCode', isEqualTo: subscriptionCode)
           .get()
           .then((querySnapshot) {
-        if (querySnapshot.docs.isNotEmpty) {
-          final doc = querySnapshot.docs.first;
-          
-          doc.reference.update({
-            'status': SubscriptionStatus.cancelled.toString().split('.').last,
-            'cancelledAt': FieldValue.serverTimestamp(),
-            'updatedAt': FieldValue.serverTimestamp(),
+            if (querySnapshot.docs.isNotEmpty) {
+              final doc = querySnapshot.docs.first;
+
+              doc.reference.update({
+                'status':
+                    SubscriptionStatus.cancelled.toString().split('.').last,
+                'cancelledAt': FieldValue.serverTimestamp(),
+                'updatedAt': FieldValue.serverTimestamp(),
+              });
+            }
           });
-        }
-      });
     } catch (e) {
       print('Error handling subscription disabled: $e');
     }
   }
-} 
+}

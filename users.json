@@ -1,0 +1,58 @@
+{"users": [
+{
+  "localId": "SmZWpfogwhhWWDgpBVRhKazoDDs1",
+  "email": "momodualp247@gmail.com",
+  "emailVerified": false,
+  "passwordHash": "zSdgWX5HBA1qu2sFXpVuwwKLXmIc+/mo2Bj7g3KQzUBL4whsxIsgBMLxO3TaHQV3QA1YduLowQOBX8U4WcgDMw==",
+  "salt": "Vq/feNU38k1umg==",
+  "displayName": "Alphonsus Momodu",
+  "photoUrl": "https://firebasestorage.googleapis.com/v0/b/elites-chauffeur-mcmn9c.appspot.com/o/user_avatars%2FSmZWpfogwhhWWDgpBVRhKazoDDs1.jpg?alt=media&token=98f2db74-c696-42df-a7b2-55585a673815",
+  "lastSignedInAt": "1751659881348",
+  "createdAt": "1749670245990",
+  "providerUserInfo": []
+},
+{
+  "localId": "c5NKeG54tdQR1teWMXi1scmGeHl1",
+  "email": "alp4sosmedia@gmail.com",
+  "emailVerified": true,
+  "passwordHash": "P4WTjSj0/lRZb8XzypiTToukjgPZkdM9oy//iWgcQF6Bfn08motT2mddVm2aS2tLTMfYxn3ggTZnREaAxQTZ2A==",
+  "salt": "3SPVh1u7OiyQlA==",
+  "displayName": "Alphonsüs Momodu",
+  "photoUrl": "https://firebasestorage.googleapis.com/v0/b/elites-chauffeur-mcmn9c.appspot.com/o/partner_avatars%2Fc5NKeG54tdQR1teWMXi1scmGeHl1.png?alt=media&token=fb9c25c0-ccf2-4854-9e22-5e009b3b54f8",
+  "lastSignedInAt": "1752100932614",
+  "createdAt": "1749764604202",
+  "providerUserInfo": []
+},
+{
+  "localId": "frnJu07MyTW1BzydYkIq0s8Ommj1",
+  "email": "danielmejire789@gmail.com",
+  "emailVerified": false,
+  "passwordHash": "xr8TEtCbvcDxiaO747fK/jeCs1G34FFEZbxKTAOCcTVYSmz1pFIfyMZhD1x2eY8YNdBeEM753lbY3NaCFxQUiA==",
+  "salt": "6CzoyMdsPoPPtQ==",
+  "displayName": "Daniel Madudu",
+  "lastSignedInAt": "1751890149022",
+  "createdAt": "1751890083359",
+  "providerUserInfo": []
+},
+{
+  "localId": "l735LTH8jjeTcQQohM0mITqoDID3",
+  "email": "bunsstoreng@gmail.com",
+  "emailVerified": false,
+  "passwordHash": "3+XejktEgTJQXHyc5j29Y8Zycf0hdV8W0FcJujq3569E5i8peuX5AT/K22YmbongkS5m6v8FG6A2adDOORIvkA==",
+  "salt": "JA80xNp6qZQJcA==",
+  "lastSignedInAt": "1750977864015",
+  "createdAt": "1750977752578",
+  "disabled": false,
+  "providerUserInfo": []
+},
+{
+  "localId": "lxifLFLtZpXGKbLOFscd64Ot6422",
+  "email": "eexcalbar@gmail.com",
+  "emailVerified": false,
+  "passwordHash": "8whQRJceoKtUWaG2sAfNEFHN6x4xJKJTx30DE6/uA6fkcDbaAtdK0wJNAQMV2ETpgophmSc82o7tYMyentXQLw==",
+  "salt": "5cCaNiZAiCaJ9A==",
+  "displayName": "Daniel Mejire",
+  "lastSignedInAt": "1751566704332",
+  "createdAt": "1751129464404",
+  "providerUserInfo": []
+}]}

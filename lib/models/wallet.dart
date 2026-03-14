@@ -1,17 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-enum PayoutStatus {
-  processing,
-  completed,
-  failed
-}
+enum PayoutStatus { processing, completed, failed }
 
-enum PayoutSchedule {
-  instant,
-  daily,
-  weekly,
-  monthly
-}
+enum PayoutSchedule { instant, daily, weekly, monthly }
 
 class WalletTransaction {
   final String id;
@@ -40,21 +31,29 @@ class WalletTransaction {
 
   factory WalletTransaction.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
-    
+
+    // Support both `orderId` and `bookingId` field names
+    final orderId = (data['orderId'] ?? data['bookingId'] ?? '') as String;
+
+    // timestamp may be null briefly after a FieldValue.serverTimestamp() write
+    final ts = data['timestamp'];
+    final timestamp = ts != null ? (ts as Timestamp).toDate() : DateTime.now();
+
     return WalletTransaction(
       id: doc.id,
       partnerId: data['partnerId'] ?? '',
-      orderId: data['orderId'] ?? '',
+      orderId: orderId,
       orderDetails: data['orderDetails'] ?? '',
       amount: (data['amount'] ?? 0.0).toDouble(),
-      timestamp: (data['timestamp'] as Timestamp).toDate(),
+      timestamp: timestamp,
       transactionType: data['transactionType'] ?? 'earning',
-      status: data['status'] != null 
-          ? PayoutStatus.values.firstWhere(
-              (e) => e.toString() == 'PayoutStatus.${data['status']}',
-              orElse: () => PayoutStatus.processing,
-            )
-          : null,
+      status:
+          data['status'] != null
+              ? PayoutStatus.values.firstWhere(
+                (e) => e.toString() == 'PayoutStatus.${data['status']}',
+                orElse: () => PayoutStatus.processing,
+              )
+              : null,
       transactionId: data['transactionId'],
       failureReason: data['failureReason'],
     );
@@ -83,6 +82,7 @@ class BankAccount {
   final String bankCode;
   final String bankName;
   final bool isVerified;
+  final bool isDefault;
   final DateTime createdAt;
   final DateTime? verifiedAt;
 
@@ -94,13 +94,14 @@ class BankAccount {
     required this.bankCode,
     required this.bankName,
     required this.isVerified,
+    required this.isDefault,
     required this.createdAt,
     this.verifiedAt,
   });
 
   factory BankAccount.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
-    
+
     return BankAccount(
       id: doc.id,
       partnerId: data['partnerId'] ?? '',
@@ -109,8 +110,12 @@ class BankAccount {
       bankCode: data['bankCode'] ?? '',
       bankName: data['bankName'] ?? '',
       isVerified: data['isVerified'] ?? false,
+      isDefault: data['isDefault'] ?? false,
       createdAt: (data['createdAt'] as Timestamp).toDate(),
-      verifiedAt: data['verifiedAt'] != null ? (data['verifiedAt'] as Timestamp).toDate() : null,
+      verifiedAt:
+          data['verifiedAt'] != null
+              ? (data['verifiedAt'] as Timestamp).toDate()
+              : null,
     );
   }
 
@@ -122,6 +127,7 @@ class BankAccount {
       'bankCode': bankCode,
       'bankName': bankName,
       'isVerified': isVerified,
+      'isDefault': isDefault,
       'createdAt': Timestamp.fromDate(createdAt),
       'verifiedAt': verifiedAt != null ? Timestamp.fromDate(verifiedAt!) : null,
     };
@@ -148,23 +154,23 @@ class WalletSettings {
     this.weeklyDay,
     this.monthlyDay,
     this.payoutTime,
-    this.minimumPayoutAmount = 1000.0,
+    this.minimumPayoutAmount = 100.0,
     this.autoPayoutEnabled = true,
   });
 
   factory WalletSettings.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
-    
+
     return WalletSettings(
       partnerId: data['partnerId'] ?? '',
-      payoutSchedule: PayoutSchedule.values.firstWhere(
-        (e) => e.toString() == 'PayoutSchedule.${data['payoutSchedule']}',
-        orElse: () => PayoutSchedule.instant,
-      ),
-      weeklyDay: data['weeklyDay'],
+      payoutSchedule: PayoutSchedule.weekly,
+      weeklyDay: 5, // Always default to Friday
       monthlyDay: data['monthlyDay'],
       payoutTime: data['payoutTime'],
-      minimumPayoutAmount: (data['minimumPayoutAmount'] ?? 1000.0).toDouble(),
+      minimumPayoutAmount: () {
+        final amount = (data['minimumPayoutAmount'] ?? 100.0).toDouble();
+        return amount == 1000.0 ? 100.0 : amount;
+      }(),
       autoPayoutEnabled: data['autoPayoutEnabled'] ?? true,
     );
   }
@@ -199,7 +205,7 @@ class WalletBalance {
 
   factory WalletBalance.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
-    
+
     return WalletBalance(
       partnerId: data['partnerId'] ?? '',
       availableBalance: (data['availableBalance'] ?? 0.0).toDouble(),
@@ -218,4 +224,4 @@ class WalletBalance {
       'lastUpdated': Timestamp.fromDate(lastUpdated),
     };
   }
-} 
+}

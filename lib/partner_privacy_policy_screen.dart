@@ -7,10 +7,12 @@ class PartnerPrivacyPolicyScreen extends StatefulWidget {
   const PartnerPrivacyPolicyScreen({super.key});
 
   @override
-  State<PartnerPrivacyPolicyScreen> createState() => _PartnerPrivacyPolicyScreenState();
+  State<PartnerPrivacyPolicyScreen> createState() =>
+      _PartnerPrivacyPolicyScreenState();
 }
 
-class _PartnerPrivacyPolicyScreenState extends State<PartnerPrivacyPolicyScreen> with SingleTickerProviderStateMixin {
+class _PartnerPrivacyPolicyScreenState extends State<PartnerPrivacyPolicyScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
@@ -26,7 +28,10 @@ class _PartnerPrivacyPolicyScreenState extends State<PartnerPrivacyPolicyScreen>
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
-    _slideAnimation = Tween<Offset>(begin: const Offset(0, 0.10), end: Offset.zero).animate(
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.10),
+      end: Offset.zero,
+    ).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
     );
     _animationController.forward();
@@ -47,7 +52,10 @@ class _PartnerPrivacyPolicyScreenState extends State<PartnerPrivacyPolicyScreen>
         elevation: 0,
         toolbarHeight: 80.0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: AppTheme.textPrimary),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: AppTheme.textPrimary,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -85,23 +93,28 @@ class _PartnerPrivacyPolicyScreenState extends State<PartnerPrivacyPolicyScreen>
                 children: [
                   _buildPolicySection(
                     title: '1. Information We Collect from Partners',
-                    content: 'We collect information you provide directly to us when you create a partner account, list a vehicle, or communicate with us. This includes your name, contact information, company details, vehicle information, and financial details for payouts.'
+                    content:
+                        'We collect information you provide directly to us when you create a partner account, list a vehicle, or communicate with us. This includes your name, contact information, company details, vehicle information, and financial details for payouts.',
                   ),
                   _buildPolicySection(
                     title: '2. How We Use Your Information',
-                    content: 'Your information is used to operate, maintain, and improve our services. This includes facilitating bookings, processing payments and payouts, verifying your identity and vehicle details, and communicating with you about your account and our services.'
+                    content:
+                        'Your information is used to operate, maintain, and improve our services. This includes facilitating bookings, processing payments and payouts, verifying your identity and vehicle details, and communicating with you about your account and our services.',
                   ),
                   _buildPolicySection(
                     title: '3. Information Sharing and Disclosure',
-                    content: 'We may share your information with customers to facilitate bookings. This includes your name (or company name), vehicle details, and rating. Your financial information is never shared with customers. We do not sell your personal information to third parties.'
+                    content:
+                        'We may share your information with customers to facilitate bookings. This includes your name (or company name), vehicle details, and rating. Your financial information is never shared with customers. We do not sell your personal information to third parties.',
                   ),
                   _buildPolicySection(
                     title: '4. Data Security',
-                    content: 'We implement security measures designed to protect your information from unauthorized access, alteration, disclosure, or destruction. We use secure servers and encryption to protect your data, particularly sensitive information like payment details.'
+                    content:
+                        'We implement security measures designed to protect your information from unauthorized access, alteration, disclosure, or destruction. We use secure servers and encryption to protect your data, particularly sensitive information like payment details.',
                   ),
                   _buildPolicySection(
                     title: '5. Your Rights and Choices',
-                    content: 'You may review, update, or delete the information in your partner account at any time by logging into your account settings. You can also contact us directly to request access to or deletion of your personal data.'
+                    content:
+                        'You may review, update, or delete the information in your partner account at any time by logging into your account settings. You can also contact us directly to request access to or deletion of your personal data.',
                   ),
                 ],
               ),

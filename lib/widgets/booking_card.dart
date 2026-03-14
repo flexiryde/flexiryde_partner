@@ -1,279 +1,304 @@
 import 'package:flutter/material.dart';
-import 'package:elites_chauffeur_partner/models/order.dart';
-import 'package:elites_chauffeur_partner/widgets/status_badge.dart';
-import 'package:elites_chauffeur_partner/theme/app_theme.dart';
+import '../models/unified_booking_model.dart';
+import 'status_badge.dart';
 
 class BookingCard extends StatelessWidget {
-  final Order order;
+  final UnifiedBooking booking;
   final VoidCallback? onApprove;
   final VoidCallback? onReject;
   final VoidCallback? onEndRide;
   final VoidCallback? onViewDetails;
+  final VoidCallback? onFileClaim;
+  final VoidCallback? onStartRide;
 
   const BookingCard({
     super.key,
-    required this.order,
+    required this.booking,
     this.onApprove,
     this.onReject,
     this.onEndRide,
     this.onViewDetails,
+    this.onFileClaim,
+    this.onStartRide,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          // Header with car info and status
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                // Car image
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: order.carData['coverImageUrl'] != null
-                      ? Image.network(
-                          order.carData['coverImageUrl'],
-                          width: 80,
+    final theme = Theme.of(context);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      elevation: 2,
+      child: InkWell(
+        onTap: onViewDetails,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Car image
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child:
+                    booking.carImageUrl.isNotEmpty
+                        ? Image.network(
+                          booking.carImageUrl,
+                          width: 60,
                           height: 60,
                           fit: BoxFit.cover,
-                          errorBuilder: (c, e, s) => Container(
-                            width: 80,
-                            height: 60,
-                            color: AppTheme.surfaceColor,
-                            child: Icon(Icons.directions_car, color: AppTheme.textTertiary),
-                          ),
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              width: 60,
+                              height: 60,
+                              color: theme.colorScheme.surfaceContainerHighest,
+                              child: Icon(
+                                Icons.directions_car,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            );
+                          },
                         )
-                      : Container(
-                          width: 80,
+                        : Container(
+                          width: 60,
                           height: 60,
-                          color: AppTheme.surfaceColor,
-                          child: Icon(Icons.directions_car, color: AppTheme.textTertiary),
+                          color: theme.colorScheme.surfaceContainerHighest,
+                          child: Icon(
+                            Icons.directions_car,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
-                ),
-                const SizedBox(width: 16),
-                // Car details
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${order.carData['brand'] ?? ''} ${order.carData['model'] ?? ''}',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        order.customerName,
-                        style: TextStyle(
-                          color: AppTheme.textSecondary,
-                          fontSize: 14,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '₦${order.totalAmount.toStringAsFixed(0)}',
-                        style: TextStyle(
-                          color: AppTheme.accentColor,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                // Status badge
-                StatusBadge(status: order.status),
-              ],
-            ),
-          ),
-          
-          // Booking details
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              children: [
-                _buildDetailRow(Icons.calendar_today, 'Dates', _formatDateRange()),
-                if (order.pickupLocation?.isNotEmpty == true)
-                  _buildDetailRow(Icons.location_on, 'Pickup', order.pickupLocation!),
-                if (order.dropoffLocation?.isNotEmpty == true)
-                  _buildDetailRow(Icons.location_on, 'Dropoff', order.dropoffLocation!),
-                _buildDetailRow(Icons.access_time, 'Duration', '${order.durationInDays} days'),
-              ],
-            ),
-          ),
-          
-          const SizedBox(height: 16),
-          
-          // Action buttons
-          if (_shouldShowActions()) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: _buildActionButtons(),
               ),
-            ),
-            const SizedBox(height: 16),
-          ],
-        ],
+              const SizedBox(width: 16),
+              // Car details and actions
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${booking.carBrand} ${booking.carModel}',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        StatusBadge(status: booking.status),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      booking.customerName,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '₦${booking.totalAmount.toStringAsFixed(2)}',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.calendar_today,
+                          size: 14,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          _formatDateRange(),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                    if (booking.pickupLocation?.isNotEmpty == true)
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.location_on,
+                            size: 14,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            booking.pickupLocation!,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    if (booking.dropoffLocation?.isNotEmpty == true)
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.location_on,
+                            size: 14,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            booking.dropoffLocation!,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    // Action buttons (only for correct statuses)
+                    const SizedBox(height: 8),
+                    _buildActionButtons(context, theme),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildDetailRow(IconData icon, String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: AppTheme.accentColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(6),
+  Widget _buildActionButtons(BuildContext context, ThemeData theme) {
+    final status = booking.status;
+    List<Widget> actions = [];
+    if (status == UnifiedBookingStatus.pending) {
+      if (onApprove != null) {
+        actions.add(
+          ElevatedButton(
+            onPressed: onApprove,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: theme.colorScheme.onPrimary,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              textStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+              minimumSize: Size(0, 0),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: Icon(icon, color: AppTheme.accentColor, size: 14),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: AppTheme.textTertiary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                Text(
-                  value,
-                  style: TextStyle(
-                    color: AppTheme.textPrimary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  List<Widget> _buildActionButtons() {
-    final buttons = <Widget>[];
-
-    switch (order.status) {
-      case OrderStatus.pending:
-        buttons.addAll([
-          Expanded(
-            child: ElevatedButton.icon(
-              onPressed: onReject,
-              icon: Icon(Icons.cancel, color: AppTheme.primaryColor, size: 18),
-              label: Text(
-                'Reject',
-                style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.bold),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.errorColor,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: ElevatedButton.icon(
-              onPressed: onApprove,
-              icon: Icon(Icons.check_circle, color: AppTheme.primaryColor, size: 18),
-              label: Text(
-                'Approve',
-                style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.bold),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.successColor,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            ),
-          ),
-        ]);
-        break;
-        
-      case OrderStatus.ongoing:
-        buttons.addAll([
-          Expanded(
-            child: ElevatedButton.icon(
-              onPressed: onEndRide,
-              icon: Icon(Icons.stop_circle, color: AppTheme.primaryColor, size: 18),
-              label: Text(
-                'End Ride',
-                style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.bold),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.accentColor,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            ),
-          ),
-        ]);
-        break;
-        
-      default:
-        // For other statuses, show view details button
-        buttons.add(
-          Expanded(
-            child: ElevatedButton.icon(
-              onPressed: onViewDetails,
-              icon: Icon(Icons.visibility, color: AppTheme.primaryColor, size: 18),
-              label: Text(
-                'View Details',
-                style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.bold),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.infoColor,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            ),
+            child: const Text('Approve'),
           ),
         );
+      }
+      if (onReject != null) {
+        actions.add(const SizedBox(width: 8));
+        actions.add(
+          ElevatedButton(
+            onPressed: onReject,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.colorScheme.error,
+              foregroundColor: theme.colorScheme.onError,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              textStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+              minimumSize: Size(0, 0),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text('Reject'),
+          ),
+        );
+      }
+    } else if (status == UnifiedBookingStatus.ongoing) {
+      if (onEndRide != null) {
+        actions.add(
+          ElevatedButton(
+            onPressed: onEndRide,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: theme.colorScheme.onPrimary,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              textStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+              minimumSize: Size(0, 0),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text('End Ride'),
+          ),
+        );
+      }
+      if (onFileClaim != null) {
+        actions.add(const SizedBox(width: 8));
+        actions.add(
+          ElevatedButton(
+            onPressed: onFileClaim,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.colorScheme.secondary,
+              foregroundColor: theme.colorScheme.onSecondary,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              textStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+              minimumSize: Size(0, 0),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text('File Claim'),
+          ),
+        );
+      }
+    } else if (status == UnifiedBookingStatus.completed) {
+      if (onFileClaim != null) {
+        actions.add(
+          ElevatedButton(
+            onPressed: onFileClaim,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.colorScheme.secondary,
+              foregroundColor: theme.colorScheme.onSecondary,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              textStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+              minimumSize: Size(0, 0),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text('File Claim'),
+          ),
+        );
+      }
+      if (onViewDetails != null) {
+        actions.add(const SizedBox(width: 8));
+        actions.add(
+          ElevatedButton(
+            onPressed: onViewDetails,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: theme.colorScheme.onPrimary,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              textStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+              minimumSize: Size(0, 0),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text('View Details'),
+          ),
+        );
+      }
     }
-
-    return buttons;
-  }
-
-  bool _shouldShowActions() {
-    return order.status == OrderStatus.pending || 
-           order.status == OrderStatus.ongoing ||
-           onViewDetails != null;
+    if (actions.isEmpty) return const SizedBox.shrink();
+    return Row(children: actions);
   }
 
   String _formatDateRange() {
-    final start = _formatDate(order.startDate);
-    final end = _formatDate(order.endDate);
-    return '$start - $end';
+    final start = booking.startDate;
+    final end = booking.endDate;
+    return '${_formatDate(start)} - ${_formatDate(end)}';
   }
 
   String _formatDate(DateTime date) {
-    return "${date.day}/${date.month}/${date.year}";
+    return '${date.day}/${date.month}/${date.year}';
   }
-} 
+}

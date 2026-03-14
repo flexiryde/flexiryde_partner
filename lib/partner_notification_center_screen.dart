@@ -1,18 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:elites_chauffeur_partner/services/notification_service.dart';
-import 'package:elites_chauffeur_partner/theme/app_theme.dart';
-import 'package:elites_chauffeur_partner/order_screen.dart';
+import 'services/notification_service.dart';
+import 'theme/app_theme.dart';
+import 'order_screen.dart';
+// Remove flutter_screenutil and responsive_builder imports
+// import 'package:elites_chauffeur_partner/services/notification_service.dart';
+// import 'package:elites_chauffeur_partner/theme/app_theme.dart';
+// import 'package:elites_chauffeur_partner/order_screen.dart';
 
 class PartnerNotificationCenterScreen extends StatefulWidget {
   const PartnerNotificationCenterScreen({super.key});
 
   @override
-  State<PartnerNotificationCenterScreen> createState() => _PartnerNotificationCenterScreenState();
+  State<PartnerNotificationCenterScreen> createState() =>
+      _PartnerNotificationCenterScreenState();
 }
 
-class _PartnerNotificationCenterScreenState extends State<PartnerNotificationCenterScreen> {
+class _PartnerNotificationCenterScreenState
+    extends State<PartnerNotificationCenterScreen> {
   String? _partnerId;
 
   @override
@@ -28,7 +34,7 @@ class _PartnerNotificationCenterScreenState extends State<PartnerNotificationCen
       appBar: AppBar(
         title: Text(
           'Notifications',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+          style: AppTheme.textTheme.headlineSmall?.copyWith(
             color: AppTheme.textPrimary,
             fontWeight: FontWeight.bold,
           ),
@@ -37,55 +43,69 @@ class _PartnerNotificationCenterScreenState extends State<PartnerNotificationCen
         elevation: 0,
         actions: [
           IconButton(
-            icon: Icon(Icons.done_all, color: AppTheme.accentColor),
+            icon: Icon(Icons.done_all, color: AppTheme.accentColor, size: 24),
             onPressed: _markAllAsRead,
             tooltip: 'Mark all as read',
           ),
         ],
       ),
-      body: _partnerId == null
-          ? Center(child: CircularProgressIndicator(color: AppTheme.accentColor))
-          : StreamBuilder<QuerySnapshot>(
-              stream: NotificationService.getUserNotifications(_partnerId!),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return Center(child: CircularProgressIndicator(color: AppTheme.accentColor));
-                }
+      body:
+          _partnerId == null
+              ? Center(
+                child: CircularProgressIndicator(color: AppTheme.accentColor),
+              )
+              : StreamBuilder<QuerySnapshot>(
+                stream: NotificationService.getUserNotifications(_partnerId!),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return Center(
+                      child: CircularProgressIndicator(
+                        color: AppTheme.accentColor,
+                      ),
+                    );
+                  }
 
-                if (snapshot.hasError) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.error_outline, color: AppTheme.errorColor, size: 48),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Failed to load notifications',
-                          style: TextStyle(color: AppTheme.textPrimary),
-                        ),
-                      ],
-                    ),
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.error_outline,
+                            color: AppTheme.errorColor,
+                            size: 48,
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Failed to load notifications',
+                            style: AppTheme.textTheme.bodyLarge?.copyWith(
+                              color: AppTheme.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
+                  final notifications = snapshot.data?.docs ?? [];
+
+                  if (notifications.isEmpty) {
+                    return _buildEmptyState();
+                  }
+
+                  return ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: notifications.length,
+                    separatorBuilder:
+                        (context, index) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final notification = notifications[index];
+                      final data = notification.data() as Map<String, dynamic>;
+                      return _buildNotificationCard(notification.id, data);
+                    },
                   );
-                }
-
-                final notifications = snapshot.data?.docs ?? [];
-
-                if (notifications.isEmpty) {
-                  return _buildEmptyState();
-                }
-
-                return ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: notifications.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final notification = notifications[index];
-                    final data = notification.data() as Map<String, dynamic>;
-                    return _buildNotificationCard(notification.id, data);
-                  },
-                );
-              },
-            ),
+                },
+              ),
     );
   }
 
@@ -116,8 +136,7 @@ class _PartnerNotificationCenterScreenState extends State<PartnerNotificationCen
           const SizedBox(height: 24),
           Text(
             'No Notifications',
-            style: TextStyle(
-              fontSize: 22,
+            style: AppTheme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
               color: AppTheme.textPrimary,
             ),
@@ -126,8 +145,7 @@ class _PartnerNotificationCenterScreenState extends State<PartnerNotificationCen
           Text(
             'You have no notifications at the moment.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 16,
+            style: AppTheme.textTheme.bodyLarge?.copyWith(
               color: AppTheme.textSecondary,
             ),
           ),
@@ -136,7 +154,10 @@ class _PartnerNotificationCenterScreenState extends State<PartnerNotificationCen
     );
   }
 
-  Widget _buildNotificationCard(String notificationId, Map<String, dynamic> data) {
+  Widget _buildNotificationCard(
+    String notificationId,
+    Map<String, dynamic> data,
+  ) {
     final title = data['title'] ?? '';
     final message = data['message'] ?? '';
     final type = data['type'] ?? '';
@@ -147,17 +168,15 @@ class _PartnerNotificationCenterScreenState extends State<PartnerNotificationCen
     return GestureDetector(
       onTap: () => _handleNotificationTap(notificationId, data),
       child: Container(
-        decoration: BoxDecoration(
-          color: isRead ? AppTheme.cardColor : AppTheme.accentColor.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(16),
-          border: isRead ? null : Border.all(color: AppTheme.accentColor.withOpacity(0.3)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
+        decoration: AppTheme.cardDecoration.copyWith(
+          color:
+              isRead
+                  ? AppTheme.cardColor
+                  : AppTheme.accentColor.withOpacity(0.1),
+          border:
+              isRead
+                  ? null
+                  : Border.all(color: AppTheme.accentColor.withOpacity(0.3)),
         ),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -188,8 +207,7 @@ class _PartnerNotificationCenterScreenState extends State<PartnerNotificationCen
                         Expanded(
                           child: Text(
                             title,
-                            style: TextStyle(
-                              fontSize: 16,
+                            style: AppTheme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: AppTheme.textPrimary,
                             ),
@@ -209,8 +227,7 @@ class _PartnerNotificationCenterScreenState extends State<PartnerNotificationCen
                     const SizedBox(height: 4),
                     Text(
                       message,
-                      style: TextStyle(
-                        fontSize: 14,
+                      style: AppTheme.textTheme.bodyMedium?.copyWith(
                         color: AppTheme.textSecondary,
                       ),
                     ),
@@ -218,8 +235,7 @@ class _PartnerNotificationCenterScreenState extends State<PartnerNotificationCen
                       const SizedBox(height: 8),
                       Text(
                         _formatTimestamp(createdAt),
-                        style: TextStyle(
-                          fontSize: 12,
+                        style: AppTheme.textTheme.bodySmall?.copyWith(
                           color: AppTheme.textTertiary,
                         ),
                       ),
@@ -230,7 +246,11 @@ class _PartnerNotificationCenterScreenState extends State<PartnerNotificationCen
               // Action button
               if (orderId != null)
                 IconButton(
-                  icon: Icon(Icons.arrow_forward_ios, color: AppTheme.textTertiary, size: 16),
+                  icon: Icon(
+                    Icons.arrow_forward_ios,
+                    color: AppTheme.textTertiary,
+                    size: 16,
+                  ),
                   onPressed: () => _navigateToOrder(orderId),
                 ),
             ],
@@ -295,7 +315,10 @@ class _PartnerNotificationCenterScreenState extends State<PartnerNotificationCen
     }
   }
 
-  void _handleNotificationTap(String notificationId, Map<String, dynamic> data) async {
+  void _handleNotificationTap(
+    String notificationId,
+    Map<String, dynamic> data,
+  ) async {
     // Mark as read if not already read
     if (!(data['isRead'] ?? false)) {
       await NotificationService.markAsRead(notificationId);
@@ -311,9 +334,7 @@ class _PartnerNotificationCenterScreenState extends State<PartnerNotificationCen
   void _navigateToOrder(String orderId) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const OrderScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const OrderScreen()),
     );
   }
 
@@ -326,10 +347,12 @@ class _PartnerNotificationCenterScreenState extends State<PartnerNotificationCen
             content: const Text('All notifications marked as read'),
             backgroundColor: AppTheme.successColor,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         );
       }
     }
   }
-} 
+}

@@ -22,17 +22,26 @@
       }
     }
   },
-  "functions": [
-    {
-      "source": "functions",
-      "codebase": "default",
-      "ignore": [
-        "node_modules",
-        ".git",
-        "firebase-debug.log",
-        "firebase-debug.*.log",
-        "*.local"
-      ]
+  "functions": {
+    "codebase": "partner",
+    "source": "functions",
+    "ignore": [
+      "node_modules",
+      ".git",
+      "firebase-debug.log",
+      "firebase-debug.*.log",
+      "*.local"
+    ],
+    "endpoints": {
+      "initPaystackPayment": {
+        "platform": "gcfv1"
+      },
+      "helloWorld": {
+        "platform": "gcfv1"
+      }
     }
-  ]
+  },
+  "storage": {
+    "rules": "storage.rules"
+  }
 }

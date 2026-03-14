@@ -1,4 +1,4 @@
-package com.example.elites_chauffeur_partner
+package com.flexiryde.partner
 
 import io.flutter.embedding.android.FlutterActivity
 
