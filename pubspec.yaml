@@ -2,7 +2,7 @@ name: flexiryde_partner
 description: "FlexiRyde - Partner App - A comprehensive partner management application for the FlexiRyde platform."
 # Prevent accidental publishing to pub.dev.
 publish_to: 'none'
-version: 0.6.1+7
+version: 0.6.1+9
 
 environment:
   sdk: '^3.7.0'  # <-- ADD OR MODIFY THIS LINE
