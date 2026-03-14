@@ -1,0 +1,38 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "elites-chauffeur-mcmn9c",
+          "appId": "1:788036523638:android:ab24ed3d014495c865b157",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "elites-chauffeur-mcmn9c",
+          "configurations": {
+            "android": "1:788036523638:android:ab24ed3d014495c865b157",
+            "ios": "1:788036523638:ios:8b7ad29098323e2e65b157",
+            "macos": "1:788036523638:ios:8b7ad29098323e2e65b157",
+            "web": "1:788036523638:web:2753695a41e70ed165b157",
+            "windows": "1:788036523638:web:cfd9a6262c8dc03465b157"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ]
+    }
+  ]
+}

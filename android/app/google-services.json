@@ -1,0 +1,82 @@
+{
+  "project_info": {
+    "project_number": "788036523638",
+    "project_id": "elites-chauffeur-mcmn9c",
+    "storage_bucket": "elites-chauffeur-mcmn9c.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:788036523638:android:89bfa67b15538a8865b157",
+        "android_client_info": {
+          "package_name": "com.example.elites_chauffeur"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "788036523638-1o7khu5b0duukm10cm2k67frlmjvh9gn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBUlXndbJ5wKiGYIB25PYqcnYQqvdCE1fc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "788036523638-1o7khu5b0duukm10cm2k67frlmjvh9gn.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "788036523638-qho8rh3ar7h4crofr0hsirj1is2mrk09.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.elitesChauffeur"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:788036523638:android:ab24ed3d014495c865b157",
+        "android_client_info": {
+          "package_name": "com.example.elites_chauffeur_partner"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "788036523638-1o7khu5b0duukm10cm2k67frlmjvh9gn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBUlXndbJ5wKiGYIB25PYqcnYQqvdCE1fc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "788036523638-1o7khu5b0duukm10cm2k67frlmjvh9gn.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "788036523638-qho8rh3ar7h4crofr0hsirj1is2mrk09.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.elitesChauffeur"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

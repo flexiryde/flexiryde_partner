@@ -1,0 +1,96 @@
+name: elites_chauffeur_partner
+description: "A new Flutter project."
+# Prevent accidental publishing to pub.dev.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: '^3.7.0'  # <-- ADD OR MODIFY THIS LINE
+  flutter: ">=1.17.0" # You might also have a flutter constraint, keep it.
+
+dependencies:
+  flutter:
+    sdk: flutter
+  firebase_core: ^3.1.1 # You added this before
+  firebase_auth: ^5.1.1 # <-- ADD THIS LINE
+  cloud_firestore: ^5.0.2
+  firebase_storage: ^12.1.0
+  firebase_messaging: ^15.0.1 # <-- ADD THIS LINE
+  font_awesome_flutter: ^10.7.0 # Or the latest version
+  intl: ^0.19.0 # <-- ADD THIS LINE
+  http: ^1.1.0 # <-- ADD THIS LINE for Paystack API calls
+
+  image_picker: ^1.1.2 # <-- ADD THIS LINE
+  path: ^1.9.0 # <-- ADD THIS LINE
+
+  cupertino_icons: ^1.0.6 # Ensure you have the latest version or the one you need
+  google_fonts: ^6.2.1 # Ensure you have the latest version or the one you need
+  fl_chart: ^1.0.0
+  overlay_support: 2.1.0
+  webview_flutter: ^4.7.0
+  webview_flutter_android: ^3.10.0
+  webview_flutter_wkwebview: ^3.10.0
+  # flutter_local_notifications: ^12.0.4  # Removed to use only FCM
+  # ... your other dependencies like cupertino_icons, etc.
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  # Ensure you have the latest version of flutter_test
+  flutter_lints: ^5.0.0
+  # 1. The package itself is listed here as a development tool
+  flutter_launcher_icons: ^0.14.4
+
+# 2. This is a completely separate section at the root level (no indentation)
+# It tells the package what to do.
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/splash/logo_placeholder.png"
+# 1. This is the main configuration for the Flutter project, including the
+# 3. This is the configuration for the package, specifying the image to use
+# for the launcher icon on both Android and iOS platforms.
+
+flutter:
+  uses-material-design: true # This line should already be there
+
+  # To add assets to your application, add an assets section, like this:
+  assets:
+    - assets/images/onboarding/onboarding_image_1.png
+    - assets/images/onboarding/onboarding_image_2.png
+    - assets/images/onboarding/onboarding_image_3.png
+    - assets/images/onboarding/onboarding_image_4.png
+    - assets/images/splash/logo_placeholder.png
+    - assets/images/icons/google_logo_placeholder.png
+    - assets/images/icons/elites_logo_icon.png
+    - assets/images/icons/chip.png
+    - assets/images/icons/apple_logo_placeholder.png
+    - assets/images/icons/facebook_logo_placeholder.png
+    - assets/images/home/user_avatar_placeholder.png
+    - assets/images/home/car_placeholder_1.png
+    - assets/images/brand/audi_logo_placeholder.png
+    - assets/images/brand/bmw_logo_placeholder.png
+    - assets/images/brand/mercedes_logo_placeholder.png
+    - assets/images/brand/tesla_logo_placeholder.png
+    - assets/images/brand/volkswagen_logo_placeholder.png
+    - assets/images/brand/cadillac_logo_placeholder.png
+    - assets/images/brand/ford_logo_placeholder.png
+    - assets/images/brand/chevrolet_logo_placeholder.png
+    - assets/images/brand/toyota_logo_placeholder.png
+    - assets/images/brand/honda_logo_placeholder.png
+    - assets/images/brand/nissan_logo_placeholder.png
+    - assets/images/brand/kia_logo_placeholder.png
+    - assets/images/brand/bently_logo_placeholder.png
+    - assets/images/brand/dodge_logo_placeholder.png
+    - assets/images/brand/mazda_logo_placeholder.png
+    - assets/images/brand/lexus_logo_placeholder.png
+    - assets/images/brand/porsche_logo_placeholder.png
+    - assets/images/brand/jaguar_logo_placeholder.png
+    - assets/images/brand/dodge_logo_placeholder.png
+    - assets/images/brand/tesla_logo_placeholder.png
+    - assets/images/brand/bugatti_logo_placeholder.png
+    - assets/images/brand/rolls_royce_logo_placeholder.png
+    - assets/images/brand/lamborghini_logo_placeholder.png
+    - assets/images/brand/ferrari_logo_placeholder.png
+    - assets/images/brand/maybach_logo_placeholder.png
+    - assets/images/brand/maserati_logo_placeholder.png
